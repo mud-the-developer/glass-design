@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass Design · Material study</title>
+  <link rel="stylesheet" href="../assets/glass.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f7f5; color: #242522; font: 1rem/1.45 system-ui, sans-serif; }
+    main { max-width: 80rem; margin: auto; padding: clamp(1rem, 4vw, 3.2rem); }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; padding-bottom: 1.4rem; border-bottom: 1px solid #aaa; }
+    .eyebrow, .index { margin: 0; color: #52564f; font: 600 .72rem/1.4 ui-monospace, monospace; letter-spacing: .11em; text-transform: uppercase; }
+    h1 { margin: .3rem 0 0; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.08; font-weight: 570; letter-spacing: -.055em; }
+    label { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
+    input { width: 1.15rem; height: 1.15rem; accent-color: #343a35; }
+    input:focus-visible { outline: 3px solid #234e62; outline-offset: 3px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1.65rem; }
+    figure { margin: 0; min-width: 0; }
+    .scene { display: flex; align-items: center; justify-content: center; position: relative; aspect-ratio: 2 / 1; min-height: 9rem; border-radius: 1rem; isolation: isolate; --glass-size: clamp(4.8rem, 8.2vw, 6.5rem); }
+    .display { background: radial-gradient(ellipse 69% 106% at 100% 100%, #b2c8ba, transparent 72%), radial-gradient(ellipse 85% 77% at 16% 6%, #bacaa2, transparent 65%), linear-gradient(28deg, #14281e 18%, #455b3e 42%, #477180 57%, #142b32 76%); }
+    .display.reversed { background: radial-gradient(ellipse at 95% 8%, #304e48, transparent 52%), linear-gradient(32deg, #738d96, #ddcfab 46%, #abbda8 63%, #587366); }
+    .row { gap: clamp(.35rem, .7vw, .6rem); --glass-size: clamp(2.75rem, 4.4vw, 3.55rem); background: radial-gradient(ellipse at 0 0, #1d432c, transparent 57%), linear-gradient(120deg, #274032 20%, #697e65 42%, #d3c9ae 60%, #9caeb4 77%, #183540 96%); }
+    .signal { background: radial-gradient(ellipse at 100% 4%, #819c78, transparent 61%), radial-gradient(ellipse at 4% 110%, #eeccb6, transparent 54%), linear-gradient(148deg, #091f2a 17%, #264758 54%, #46787d); }
+    button.glass-tile { cursor: pointer; }
+    figcaption { padding: .95rem .1rem 0; }
+    h2 { margin: .24rem 0 .25rem; font-size: 1.15rem; font-weight: 610; letter-spacing: -.025em; }
+    figcaption p:last-child { margin: 0; color: #555a54; font-size: .92rem; }
+    .status { font-weight: 600; color: #303b36; }
+    @media (forced-colors: active) { .scene, .display.reversed { background: Canvas; outline: 1px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="eyebrow">Glass Design / Material study</p><h1>One surface, three studies.</h1></div>
+      <label><input type="checkbox" id="opaque"> Opaque surfaces</label>
+    </header>
+    <div class="gallery" id="gallery">
+      <figure>
+        <div class="scene display" id="display-scene">
+          <button class="glass-tile" id="flip" type="button" aria-label="Alternate display backdrop" aria-pressed="false" aria-describedby="display-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="2.3"/><path d="M8 20h8m-4-3.5V20m-4-9 2 1.5L8 14"/></svg>
+          </button>
+        </div>
+        <figcaption><p class="index">01 / Single</p><h2>Display tile</h2><p id="display-note">Press the tile to change the backdrop. <span id="status" class="status">Original.</span></p></figcaption>
+      </figure>
+      <figure>
+        <div class="scene row" role="img" aria-label="Four equal tiles with folder, sliders, layers, and pause glyphs">
+          <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V6a1 1 0 0 1 1-1h5l2.2 2.5h7.8a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V8Z"/></svg></span>
+          <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h4m4 0h6M5 17h9m4 0h1"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg></span>
+          <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5-9-5Zm1 5 8 4 8-4m-16 4 8 4 8-4"/></svg></span>
+          <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4" height="15" rx="1"/><rect x="14.5" y="4.5" width="4" height="15" rx="1"/></svg></span>
+        </div>
+        <figcaption><p class="index">02 / Row</p><h2>Peer tiles</h2><p>Equal size and spacing keep four different marks at the same level.</p></figcaption>
+      </figure>
+      <figure>
+        <div class="scene signal" role="img" aria-label="A sharp white bolt inside a single glass tile on a teal backdrop">
+          <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 2.5-10 12H11L9.5 22 20 9.5h-7.2L14 2.5Z"/></svg></span>
+        </div>
+        <figcaption><p class="index">03 / Signal</p><h2>Isolated mark</h2><p>A crisp diagonal stays readable while the background supplies the color.</p></figcaption>
+      </figure>
+    </div>
+  </main>
+  <script>
+    const gallery = document.getElementById('gallery');
+    const opaque = document.getElementById('opaque');
+    const flip = document.getElementById('flip');
+    function updateEffects() { gallery.dataset.glassEffects = opaque.checked ? 'opaque' : 'auto'; }
+    opaque.addEventListener('change', updateEffects);
+    updateEffects();
+    flip.addEventListener('click', () => {
+      const alternate = flip.getAttribute('aria-pressed') === 'false';
+      flip.setAttribute('aria-pressed', String(alternate));
+      document.getElementById('display-scene').classList.toggle('reversed', alternate);
+      document.getElementById('status').textContent = alternate ? 'Alternate.' : 'Original.';
+    });
+  </script>
+</body>
+</html>

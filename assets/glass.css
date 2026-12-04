@@ -1,0 +1,62 @@
+/* A neutral face over a colored scene; never blur a foreground glyph. */
+.glass-tile {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--glass-size, 4rem);
+  block-size: var(--glass-size, 4rem);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-block-start-color: rgb(255 255 255 / 52%);
+  border-inline-start-color: rgb(255 255 255 / 41%);
+  border-radius: 25%;
+  color: #fff;
+  background: var(--glass-face, #414141);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 16%),
+              inset -1px -1px 1px rgb(0 0 0 / 10%), 0 3px 8px rgb(0 0 0 / 12%);
+}
+
+.glass-tile > svg {
+  inline-size: 53%;
+  block-size: 53%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-tile {
+    background: var(--glass-face, linear-gradient(145deg, rgb(225 225 225 / 15%), transparent 40%, rgb(245 245 245 / 5%)), rgb(63 63 63 / 64%));
+    -webkit-backdrop-filter: var(--glass-optics, blur(10px));
+    backdrop-filter: var(--glass-optics, blur(10px));
+  }
+}
+
+/* Set on the tile or an ancestor to opt out without relying on a media query. */
+[data-glass-effects="opaque"] { --glass-face: #414141; --glass-optics: none; }
+
+.glass-tile:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #161616;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-tile { background: #373737; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media (forced-colors: active) {
+  .glass-tile {
+    color: ButtonText;
+    background: ButtonFace;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-tile:focus-visible { outline: 3px solid Highlight; box-shadow: none; }
+}
