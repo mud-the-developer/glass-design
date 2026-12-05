@@ -3,37 +3,111 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Glass Design · Material study</title>
+  <title>Glass Design · Frosted Glass</title>
   <link rel="stylesheet" href="../assets/glass.css">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f7f7f5; color: #242522; font: 1rem/1.45 system-ui, sans-serif; }
-    main { max-width: 80rem; margin: auto; padding: clamp(1rem, 4vw, 3.2rem); }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; padding-bottom: 1.4rem; border-bottom: 1px solid #aaa; }
-    .eyebrow, .index { margin: 0; color: #52564f; font: 600 .72rem/1.4 ui-monospace, monospace; letter-spacing: .11em; text-transform: uppercase; }
-    h1 { margin: .3rem 0 0; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.08; font-weight: 570; letter-spacing: -.055em; }
+    main { max-width: 80rem; margin: auto; padding: clamp(1rem, 3.6vw, 2.75rem); }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .65rem; padding-bottom: 1rem; border-bottom: 1px solid #aaa; }
+    .eyebrow, .index { margin: 0; color: #52564f; font: 600 .875rem/1.4 ui-monospace, monospace; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: .25rem 0 0; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.08; font-weight: 570; letter-spacing: -.055em; }
     label { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer; }
     input { width: 1.15rem; height: 1.15rem; accent-color: #343a35; }
     input:focus-visible { outline: 3px solid #234e62; outline-offset: 3px; }
-    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1.65rem; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-top: 1.25rem; }
     figure { margin: 0; min-width: 0; }
-    .scene { display: flex; align-items: center; justify-content: center; position: relative; aspect-ratio: 2 / 1; min-height: 9rem; border-radius: 1rem; isolation: isolate; --glass-size: clamp(4.8rem, 8.2vw, 6.5rem); }
-    .display { background: radial-gradient(ellipse 69% 106% at 100% 100%, #b2c8ba, transparent 72%), radial-gradient(ellipse 85% 77% at 16% 6%, #bacaa2, transparent 65%), linear-gradient(28deg, #14281e 18%, #455b3e 42%, #477180 57%, #142b32 76%); }
-    .display.reversed { background: radial-gradient(ellipse at 95% 8%, #304e48, transparent 52%), linear-gradient(32deg, #738d96, #ddcfab 46%, #abbda8 63%, #587366); }
-    .row { gap: clamp(.35rem, .7vw, .6rem); --glass-size: clamp(2.75rem, 4.4vw, 3.55rem); background: radial-gradient(ellipse at 0 0, #1d432c, transparent 57%), linear-gradient(120deg, #274032 20%, #697e65 42%, #d3c9ae 60%, #9caeb4 77%, #183540 96%); }
-    .signal { background: radial-gradient(ellipse at 100% 4%, #819c78, transparent 61%), radial-gradient(ellipse at 4% 110%, #eeccb6, transparent 54%), linear-gradient(148deg, #091f2a 17%, #264758 54%, #46787d); }
+    .scene {
+      --glass-size: clamp(4.8rem, 8.2vw, 6.5rem);
+      --stripe-angle: 135deg;
+      --stripe-light: rgb(213 232 191 / 73%);
+      --stripe-dark: rgb(17 35 31 / 42%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      aspect-ratio: 2 / 1;
+      min-height: 9rem;
+      border-radius: 1rem;
+      isolation: isolate;
+      /* The scene and each registered sample use this same paint stack. */
+      --scene-paint:
+        linear-gradient(var(--stripe-angle), transparent 41%, var(--stripe-dark) 41% 43%, var(--stripe-light) 43% 50%,
+          transparent 50% 54%, var(--stripe-light) 54% 55%, var(--stripe-dark) 55% 57%, transparent 57%),
+        repeating-linear-gradient(var(--stripe-angle), transparent 0 10px, rgb(255 255 255 / 15%) 10px 11px, transparent 11px 17px),
+        var(--scene-field);
+      background: var(--scene-paint);
+    }
+    .display {
+      --scene-field: radial-gradient(ellipse 69% 106% at 100% 100%, #b2c8ba, transparent 72%),
+        radial-gradient(ellipse 85% 77% at 16% 6%, #bacaa2, transparent 65%),
+        linear-gradient(28deg, #14281e 18%, #455b3e 42%, #477180 57%, #142b32 76%);
+    }
+    .display.reversed {
+      --stripe-angle: 32deg;
+      --stripe-light: rgb(244 215 163 / 74%);
+      --stripe-dark: rgb(73 49 32 / 44%);
+      --scene-field: radial-gradient(ellipse at 95% 8%, #49635a, transparent 50%),
+        linear-gradient(32deg, #66858d, #d5a778 40%, #debb88 64%, #6c887a);
+    }
+    .row {
+      --glass-size: clamp(2.75rem, 4.4vw, 3.55rem);
+      --stripe-angle: 117deg;
+      --stripe-light: rgb(239 224 181 / 66%);
+      --scene-field: radial-gradient(ellipse at 0 0, #1d432c, transparent 57%),
+        linear-gradient(120deg, #274032 20%, #697e65 42%, #d3c9ae 60%, #9caeb4 77%, #183540 96%);
+      gap: clamp(.35rem, .7vw, .6rem);
+    }
+    .signal {
+      --stripe-angle: 163deg;
+      --stripe-light: rgb(169 217 210 / 68%);
+      --scene-field: radial-gradient(ellipse at 100% 4%, #819c78, transparent 61%),
+        radial-gradient(ellipse at 4% 110%, #eeccb6, transparent 54%),
+        linear-gradient(148deg, #091f2a 17%, #264758 54%, #46787d);
+    }
+
+    /* The demo knows its clean backdrop. Blur that copy, not the tile or its glyph. */
+    .registered-scenes .glass-tile {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--glass-face, transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .registered-scenes .glass-tile::before,
+    .registered-scenes .glass-tile::after {
+      content: var(--glass-scene-content, "");
+      position: absolute;
+      pointer-events: none;
+    }
+    .registered-scenes .glass-tile::before {
+      z-index: -2;
+      left: var(--scene-x);
+      top: var(--scene-y);
+      width: var(--scene-width);
+      height: var(--scene-height);
+      background: var(--scene-paint);
+      filter: var(--frosted-filter);
+    }
+    .registered-scenes .glass-tile::after {
+      z-index: -1;
+      inset: 0;
+      background: var(--frosted-veil);
+    }
+
     button.glass-tile { cursor: pointer; }
-    figcaption { padding: .95rem .1rem 0; }
-    h2 { margin: .24rem 0 .25rem; font-size: 1.15rem; font-weight: 610; letter-spacing: -.025em; }
-    figcaption p:last-child { margin: 0; color: #555a54; font-size: .92rem; }
+    figcaption { padding: .65rem .1rem 0; }
+    h2 { margin: .2rem 0; font-size: 1rem; font-weight: 650; }
+    figcaption p:last-child { margin: 0; color: #555a54; font-size: .875rem; }
     .status { font-weight: 600; color: #303b36; }
-    @media (forced-colors: active) { .scene, .display.reversed { background: Canvas; outline: 1px solid CanvasText; } }
+    @media (forced-colors: active) { .scene { background: Canvas; outline: 1px solid CanvasText; } }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div><p class="eyebrow">Glass Design / Material study</p><h1>One surface, three studies.</h1></div>
+      <div><p class="eyebrow">Glass Design / Live study</p><h1>Frosted Glass</h1></div>
       <label><input type="checkbox" id="opaque"> Opaque surfaces</label>
     </header>
     <div class="gallery" id="gallery">
@@ -43,7 +117,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="2.3"/><path d="M8 20h8m-4-3.5V20m-4-9 2 1.5L8 14"/></svg>
           </button>
         </div>
-        <figcaption><p class="index">01 / Single</p><h2>Display tile</h2><p id="display-note">Press the tile to change the backdrop. <span id="status" class="status">Original.</span></p></figcaption>
+        <figcaption><p class="index">01 / Single</p><h2>Display tile</h2><p id="display-note">Press the tile to switch scenes and compare the softened stripes. <span id="status" class="status">Original.</span></p></figcaption>
       </figure>
       <figure>
         <div class="scene row" role="img" aria-label="Four equal tiles with folder, sliders, layers, and pause glyphs">
@@ -55,7 +129,7 @@
         <figcaption><p class="index">02 / Row</p><h2>Peer tiles</h2><p>Equal size and spacing keep four different marks at the same level.</p></figcaption>
       </figure>
       <figure>
-        <div class="scene signal" role="img" aria-label="A sharp white bolt inside a single glass tile on a teal backdrop">
+        <div class="scene signal" role="img" aria-label="A sharp dark bolt inside a frosted tile on a teal backdrop">
           <span class="glass-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 2.5-10 12H11L9.5 22 20 9.5h-7.2L14 2.5Z"/></svg></span>
         </div>
         <figcaption><p class="index">03 / Signal</p><h2>Isolated mark</h2><p>A crisp diagonal stays readable while the background supplies the color.</p></figcaption>
@@ -75,6 +149,31 @@
       document.getElementById('display-scene').classList.toggle('reversed', alternate);
       document.getElementById('status').textContent = alternate ? 'Alternate.' : 'Original.';
     });
+
+    if ('ResizeObserver' in window && CSS.supports('filter', 'blur(1px)')) {
+      const scenes = gallery.querySelectorAll('.scene');
+      function registerScenes() {
+        for (const scene of scenes) {
+          const field = scene.getBoundingClientRect();
+          scene.style.setProperty('--scene-width', `${field.width}px`);
+          scene.style.setProperty('--scene-height', `${field.height}px`);
+          for (const tile of scene.children) {
+            const box = tile.getBoundingClientRect();
+            const border = getComputedStyle(tile);
+            tile.style.setProperty('--scene-x', `${field.left - box.left - parseFloat(border.borderLeftWidth)}px`);
+            tile.style.setProperty('--scene-y', `${field.top - box.top - parseFloat(border.borderTopWidth)}px`);
+          }
+        }
+        gallery.classList.add('registered-scenes');
+      }
+      // A still export can capture the page before the first observer callback.
+      registerScenes();
+      const observer = new ResizeObserver(registerScenes);
+      for (const scene of scenes) {
+        observer.observe(scene);
+        for (const tile of scene.children) observer.observe(tile);
+      }
+    }
   </script>
 </body>
 </html>

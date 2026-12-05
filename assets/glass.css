@@ -1,5 +1,7 @@
-/* A neutral face over a colored scene; never blur a foreground glyph. */
+/* Frosted Glass: diffuse the scene without filtering the foreground. */
 .glass-tile {
+  --frosted-veil: linear-gradient(150deg, rgb(255 255 255 / 12%), transparent 54%, rgb(38 38 38 / 7%)), rgb(247 247 247 / 55%);
+  --frosted-filter: var(--glass-optics, blur(clamp(4px, calc(var(--glass-size, 4rem) * .07), 8px)));
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
@@ -8,14 +10,14 @@
   min-inline-size: 44px;
   min-block-size: 44px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 22%);
-  border-block-start-color: rgb(255 255 255 / 52%);
-  border-inline-start-color: rgb(255 255 255 / 41%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-block-start-color: rgb(255 255 255 / 64%);
+  border-inline-start-color: rgb(255 255 255 / 34%);
   border-radius: 25%;
-  color: #fff;
-  background: var(--glass-face, #414141);
-  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 16%),
-              inset -1px -1px 1px rgb(0 0 0 / 10%), 0 3px 8px rgb(0 0 0 / 12%);
+  color: #181a19;
+  background: var(--glass-face, #e0e0e0);
+  /* The dark keyline is independent of the translucent reflective rim. */
+  box-shadow: 0 0 0 1px #282828, 0 2px 5px rgb(0 0 0 / 16%);
 }
 
 .glass-tile > svg {
@@ -30,14 +32,18 @@
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-tile {
-    background: var(--glass-face, linear-gradient(145deg, rgb(225 225 225 / 15%), transparent 40%, rgb(245 245 245 / 5%)), rgb(63 63 63 / 64%));
-    -webkit-backdrop-filter: var(--glass-optics, blur(10px));
-    backdrop-filter: var(--glass-optics, blur(10px));
+    background: var(--glass-face, var(--frosted-veil));
+    -webkit-backdrop-filter: var(--frosted-filter);
+    backdrop-filter: var(--frosted-filter);
   }
 }
 
 /* Set on the tile or an ancestor to opt out without relying on a media query. */
-[data-glass-effects="opaque"] { --glass-face: #414141; --glass-optics: none; }
+[data-glass-effects="opaque"] {
+  --glass-face: #e0e0e0;
+  --glass-optics: none;
+  --glass-scene-content: none;
+}
 
 .glass-tile:focus-visible {
   outline: 3px solid white;
@@ -46,17 +52,21 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-tile { background: #373737; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-tile {
+    --glass-face: #e0e0e0;
+    --glass-optics: none;
+    --glass-scene-content: none;
+  }
 }
 
 @media (forced-colors: active) {
   .glass-tile {
+    --glass-face: ButtonFace;
+    --glass-optics: none;
+    --glass-scene-content: none;
     color: ButtonText;
-    background: ButtonFace;
     border: 1px solid ButtonText;
     box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
   .glass-tile:focus-visible { outline: 3px solid Highlight; box-shadow: none; }
 }

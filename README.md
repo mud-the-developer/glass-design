@@ -1,16 +1,21 @@
 # Glass Design
 
-One agent skill for two related jobs: making glass controls readable over a changing background, and drawing technical figures that still read on white paper.
+One portable design skill, three materials: **Silver** holds technical labels steady on paper; **Frosted** diffuses the scene behind a working interface; **Optical** bends the scene through a shaped surface. The layout and the information come first.
 
-![Three material studies: a single display tile, four smaller glyph tiles, and a single signal tile on different backdrops.](examples/tiles-preview.png)
+![Two silver sensors feed a frosted controller; it enables an optical pump to water the roots. A single change in background light reveals the materials.](examples/greenhouse.png)
 
-## Try it
+In the [editable greenhouse diagram](examples/greenhouse.svg), follow the solid arrows to the roots and the dashed moisture feedback back to the soil probe. The soil must be dry **and** the tank must contain water. All three materials share one continuous background edge; it is not a second flow line.
 
-- Open [the tile study](examples/tiles.html) locally in a browser. Toggle **Opaque surfaces** to compare the same glyphs with and without backdrop sampling. The page uses no network resources.
-- Open [the editable paper diagram](examples/blocks.svg) in a browser or vector editor. Its labels are text, its arrows are paths, and its feedback loop uses a dashed line, not a second color.
-- Read [the skill instructions](SKILL.md) or use [the tile stylesheet](assets/glass.css) in an existing interface. No package install or build step is required.
+## Look, then build
+
+- Start with [the skill](SKILL.md). Compare the [same shape in all three materials](examples/material-atlas.png); use [material construction and presets](references/materials.md) and the [renderer notes](references/renderers.md) when building your own. No installation is needed to view the plates.
+- **Silver:** open [the editable measurement diagram](examples/blocks.svg). Follow the solid forward path and dashed return on a white page.
+- **Frosted:** open [the local interface study](examples/tiles.html) or use its [tile stylesheet](assets/glass.css). Change the backdrop, try the keyboard, then toggle **Opaque surfaces**. The [first-edition preview](examples/tiles-preview.png) is preserved for comparison.
+- **Optical:** follow one edge from a [clean scene into the glass](examples/optical-scenes.png). The [visual guide](references/visual-review.md) explains how to compare a render with a user-supplied reference locally, without distributing their artwork.
 
 ## Install as a skill
+
+Use the `glass-design/` folder with `SKILL.md` at its root. If your host takes skill archives, use the complete folder, including `references/`, `examples/`, and `assets/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
 
 For agents that discover project-local skills under `.agents/skills`, run this from the **target project's root**:
 
@@ -21,4 +26,4 @@ git clone https://github.com/mud-the-developer/glass-design.git .agents/skills/g
 
 For another host, place the same checkout in its documented skill directory, under the name `glass-design`. Reload skill discovery and check that the resolved `SKILL.md` is the one you just cloned. If the host already loads another skill with this name, test in a separate project or profile; do not overwrite a managed installation.
 
-Example requests: “Make these toolbar actions readable over a photo, including an opaque version.” “Redraw this dependency diagram for print without changing any arrows.”
+Example requests: “Make this measurement diagram readable at print size.” “Give the dashboard a diffusing panel and an opaque fallback.” “Match the refraction in this icon on the actual hero background.”
