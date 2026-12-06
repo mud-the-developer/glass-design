@@ -4,6 +4,8 @@
 import argparse
 import json
 import math
+from dataclasses import dataclass
+from operator import index
 from pathlib import Path
 
 import numpy as np
@@ -18,8 +20,18 @@ HAIRLINE = '#CDD2CD'
 WHITE = '#FCFEFF'
 MODES = ('silver', 'frosted', 'optical')
 TITLES = ('Silver Glass', 'Frosted Glass', 'Optical Glass')
-ATLAS_TILE = (103.5, 59.5, 82)
+ATLAS_BOX = (63, 19, 82, 82)
+CAST_COLOR = '#182934'
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+SHADOW_CUTOFF = 1 / 1024
+
+
+@dataclass
+class SurfaceLayers:
+    body: np.ndarray
+    mask: np.ndarray
+    shadow_alpha: np.ndarray
+    shadow_origin: tuple[int, int]
 
 
 def rgb(color):
@@ -42,28 +54,48 @@ def srgb_rgb(linear):
     return np.where(linear <= .0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - .055)
 
 
-def blur(scene, radius):
-    return from_image(to_image(scene).filter(ImageFilter.GaussianBlur(radius))) if radius else scene
+def padded_bounds(scene, box, padding):
+    x, y, w, h = box
+    height, width = scene.shape[:2]
+    return max(0, x - padding), max(0, y - padding), min(width, x + w + padding), min(height, y + h + padding)
+
+
+def blur_region(scene, bounds, radius):
+    """Blur just the required output region with the real scene as its halo."""
+    x, y, right, bottom = bounds
+    if not radius:
+        return np.asarray(scene[y:bottom, x:right], dtype=np.float32)
+    # Pillow uses three extended box filters. Each has support within
+    # ceil(radius + 1), including its fractional endpoint.
+    x0, y0, x1, y1 = padded_bounds(scene, (x, y, right - x, bottom - y), 3 * math.ceil(radius + 1))
+    image = to_image(np.asarray(scene[y0:y1, x0:x1], dtype=np.float32)).filter(ImageFilter.GaussianBlur(radius))
+    return from_image(image.crop((x - x0, y - y0, right - x0, bottom - y0)))
 
 
 def grid(shape):
     h, w = shape[:2]
-    return np.ogrid[:h, :w]
+    return np.arange(h, dtype=np.float32)[:, None], np.arange(w, dtype=np.float32)[None, :]
 
 
 def sample(scene, x, y):
     """Bilinear coordinate sampling; values, not board elements, are distorted."""
     h, w = scene.shape[:2]
-    x, y = np.clip(x, 0, w - 1), np.clip(y, 0, h - 1)
-    i, j = x.astype(np.intp), y.astype(np.intp)
-    u, v = (x - i)[..., None], (y - j)[..., None]
+    x = np.clip(np.asarray(x, dtype=np.float32), 0, w - 1)
+    y = np.clip(np.asarray(y, dtype=np.float32), 0, h - 1)
+    fx, fy = np.floor(x), np.floor(y)
+    u, v = (x - fx)[..., None], (y - fy)[..., None]
+    i, j = fx.astype(np.intp), fy.astype(np.intp)
     i1, j1 = np.minimum(i + 1, w - 1), np.minimum(j + 1, h - 1)
-    return ((1 - v) * ((1 - u) * scene[j, i] + u * scene[j, i1])
-            + v * ((1 - u) * scene[j1, i] + u * scene[j1, i1]))
+
+    def tap(row, col):
+        return scene[row, col].astype(np.float32, copy=False)
+
+    return ((1 - v) * ((1 - u) * tap(j, i) + u * tap(j, i1))
+            + v * ((1 - u) * tap(j1, i) + u * tap(j1, i1)))
 
 
 def mix(a, b, t):
-    return a + (b - a) * np.asarray(t)[..., None]
+    return a + (b - a) * np.asarray(t, dtype=np.float32)[..., None]
 
 
 def bell(x, spread):
@@ -81,7 +113,10 @@ def light_vector(angle):
 
 
 def noise(shape, seed):
-    return np.random.default_rng(seed).uniform(-1, 1, shape)
+    field = np.random.default_rng(seed).random(shape, dtype=np.float32)
+    field *= 2
+    field -= 1
+    return field
 
 
 def reconstruct(scene, box, scene_angle, seed):
@@ -92,9 +127,11 @@ def reconstruct(scene, box, scene_angle, seed):
     the fill inside the mask and match a little of the exterior grain. This is a
     plausible blurred environment, not recovery of the hidden original scene.
     """
-    x0, y0, x1, y1 = box
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    fill = np.zeros((*xx.shape, 3))
+    x0, y0, w, h = box
+    x1, y1 = x0 + w, y0 + h
+    yy, xx = grid((h, w))
+    yy, xx = yy + y0, xx + x0
+    fill = np.zeros((h, w, 3), dtype=np.float32)
     for offset, weight in ((-13, .22), (0, .56), (13, .22)):
         ux, uy = light_vector(scene_angle + offset)
 
@@ -112,72 +149,177 @@ def reconstruct(scene, box, scene_angle, seed):
 
     result = scene.copy()
     result[y0:y1, x0:x1] = fill
-    depth = np.minimum.reduce((xx - x0 + 1, x1 - xx, yy - y0 + 1, y1 - yy))
-    fill = mix(fill, blur(result, 2.5)[y0:y1, x0:x1], 0.8 * smooth(depth / 10))
-    result[y0:y1, x0:x1] = fill + (0.009 * smooth(depth / 5) * noise(xx.shape, seed))[..., None]
+    depth = np.minimum(np.minimum(xx - x0 + 1, x1 - xx), np.minimum(yy - y0 + 1, y1 - yy))
+    fill = mix(fill, blur_region(result, (x0, y0, x1, y1), 2.5), 0.8 * smooth(depth / 10))
+    result[y0:y1, x0:x1] = fill + (0.009 * smooth(depth / 5) * noise((h, w), seed))[..., None]
     return result
 
 
-def surface(scene, tile, mode, p, *, illuminated_from=None, canvas=None, failure=None):
-    """Draw one isolated material on the unchanged scene, before any glyphs."""
-    cx, cy, size = tile
-    radius = p['corner_radius'] * size
-    rim_size = p['rim_thickness'] * size
-    softness = p['shadow_softness'] * size
-    shade = p['internal_shading']
-    rough = p['surface_roughness']
-    tint = rgb(p['material_tint'])
-    lx, ly = light_vector(p['light_direction'] if illuminated_from is None else illuminated_from)
-    y, x = grid(scene.shape)
-    dx, dy = x - cx, y - cy
-    half = size / 2
-    qx, qy = np.abs(dx) - (half - radius), np.abs(dy) - (half - radius)
+def box_center(box):
+    x, y, w, h = box
+    return x + (w - 1) / 2, y + (h - 1) / 2
+
+
+def scene_light(scene, box, fallback):
+    """Estimate the light direction from a fully supported nearby ellipse."""
+    cx, cy = box_center(box)
+    _, _, w, h = box
+    # When the outer ring meets a page edge, contract it symmetrically into
+    # the clean scene. Clamping isolated samples would invent a bright side;
+    # discarding the whole ring would miss real light behind a full-width pane.
+    height, width = scene.shape[:2]
+    rx = min(.73 * w, cx, width - 1 - cx)
+    ry = min(.73 * h, cy, height - 1 - cy)
+    angles = np.arange(24, dtype=np.float32) * (math.tau / 24)
+    ux, uy = np.cos(angles), np.sin(angles)
+    luma = (sample(scene, cx + rx * ux, cy + ry * uy) @ LUMA
+            + sample(scene, cx + .84 * rx * ux, cy + .84 * ry * uy) @ LUMA)
+    total = float(luma.sum())
+    if total > 0:
+        vx, vy = float(luma @ ux), float(luma @ uy)
+        # The first harmonic must exceed 2.5% of the total luminance. This
+        # ignores weak texture and cancelled light regardless of exposure.
+        if math.hypot(vx, vy) > .025 * total:
+            # Each harmonic component scales with its sampling radius; divide
+            # back out so wide, tall, or edge-contracted rings keep screen angle.
+            gx = vx / rx if rx > 0 else 0.0
+            gy = vy / ry if ry > 0 else 0.0
+            magnitude = math.hypot(gx, gy)
+            if magnitude > 0:
+                return gx / magnitude, gy / magnitude
+    return light_vector(fallback)
+
+
+def pane_geometry(box, radius, bounds):
+    """Rounded-box depth and normals, on a one-pixel halo even at scene edges."""
+    _, _, w, h = box
+    cx, cy = box_center(box)
+    x, y, right, bottom = bounds
+    qx = np.abs(np.arange(x - 1, right + 1, dtype=np.float32)[None, :] - cx) - (w / 2 - radius)
+    qy = np.abs(np.arange(y - 1, bottom + 1, dtype=np.float32)[:, None] - cy) - (h / 2 - radius)
     depth = radius - np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) - np.minimum(np.maximum(qx, qy), 0)
-    alpha = smooth(depth + .5)
-    gy, gx = np.gradient(-depth)
-    norm = np.maximum(np.hypot(gx, gy), 1e-6)
-    nx, ny = gx / norm, gy / norm
-    facing = np.clip(nx * lx + ny * ly, -1, 1)
-    along = (dx * lx + dy * ly) / half
-    across = (dy * lx - dx * ly) / half
+    nx = .5 * (depth[1:-1, :-2] - depth[1:-1, 2:])
+    ny = .5 * (depth[:-2, 1:-1] - depth[2:, 1:-1])
+    norm = np.maximum(np.hypot(nx, ny), 1e-6)
+    nx /= norm
+    ny /= norm
+    return depth[1:-1, 1:-1], nx, ny
+
+
+def backdrop_fields(scene, box, mode, p, d, nx, ny, u, v, lx, ly, rim_size):
+    x0, y0, w, h = box
+    short = min(w, h)
+    limit = short * p['refraction_strength']
+    x, y, right, bottom = padded_bounds(scene, box, math.ceil(limit))
+    local = blur_region(scene, (x, y, right, bottom), p['diffusion'] * short)
+    if limit:
+        # The lip compresses the scene while a gentler, opposite curvature
+        # affects the center. Together their displacements stay within limit.
+        inset = bell(d, max(2 * rim_size, .051 * short))
+        curve = .31 * (1 - inset) / np.maximum(np.hypot(u, v), 1)
+        yy, xx = grid((h, w))
+        local = sample(local, xx + (x0 - x) + limit * (curve * u - inset * nx),
+                       yy + (y0 - y) + limit * (curve * v - inset * ny))
+
+    x, y, right, bottom = x0, y0, x0 + w, y0 + h
+    light = fill = None
+    if mode == 'optical':
+        cx, cy = box_center(box)
+        height, width = scene.shape[:2]
+        kx = min(max(cx + lx * .73 * w, 0), width - 1)
+        ky = min(max(cy + ly * .73 * h, 0), height - 1)
+        fx = min(max(cx - lx * .76 * w, 0), width - 1)
+        fy = min(max(cy - ly * .76 * h, 0), height - 1)
+        x, y = min(x, math.floor(min(kx, fx))), min(y, math.floor(min(ky, fy)))
+        right, bottom = max(right, math.ceil(max(kx, fx)) + 1), max(bottom, math.ceil(max(ky, fy)) + 1)
+    ambient = blur_region(scene, (x, y, right, bottom), .27 * short)
+    if mode == 'optical':
+        light, fill = sample(ambient, kx - x, ky - y), sample(ambient, fx - x, fy - y)
+    ambient = ambient[y0 - y:y0 - y + h, x0 - x:x0 - x + w]
+    # Diffusion sets the local scene detail, transmission mixes that detail
+    # with broad ambient color, and opacity separately sets the veil coverage.
+    return ambient, mix(ambient, local, p['transmission']), light, fill
+
+
+def surface_layers(scene, box, mode, p, *, radius=None, illuminated_from=None):
+    """Return the glass body, coverage, and cast without painting foregrounds.
+
+    The clean sRGB scene is H×W×3 in [0, 1]. The integer (x, y, w, h) box
+    must lie within it; its center is (x + (w-1)/2, y + (h-1)/2). Radius
+    is in pixels, from zero through half the shorter side; the default scales
+    with that side. Light is clockwise from screen right. An explicit angle
+    takes precedence over the scene estimate, then the preset.
+
+    Body (h×w×3), mask (h×w), and the padded, scene-clipped cast alpha are
+    float32 in [0, 1]. Paint the CAST_COLOR at shadow_origin with shadow_alpha,
+    then clip the opaque body (by the mask or equivalent native shape).
+    """
+    return _surface_layers(scene, box, mode, p, radius, illuminated_from, None)
+
+
+def _surface_layers(scene, box, mode, p, radius, illuminated_from, failure):
+    box = x0, y0, w, h = tuple(map(index, box))
+    height, width = scene.shape[:2]
+    if not (0 <= x0 < x0 + w <= width and 0 <= y0 < y0 + h <= height):
+        raise ValueError('box must be nonempty and contained in the scene')
+    short = min(w, h)
+    radius = p['corner_radius'] * short if radius is None else float(radius)
+    if not 0 <= radius <= short / 2:
+        raise ValueError('radius must be between zero and half the shorter side')
+    lx, ly = (scene_light(scene, box, p['light_direction']) if illuminated_from is None
+              else light_vector(illuminated_from))
+    rim_size = p['rim_thickness'] * short
+    softness = p['shadow_softness'] * short
+    shade, rough = p['internal_shading'], p['surface_roughness']
     lobe_power = 2.8 - 2 * rough
+    wrong_glow = failure == 'glow'
+    if wrong_glow:
+        spread, offset, strength = 2.6 + softness, 0, .67 * .87
+    else:
+        spread, offset = max(.65, softness), .29 * softness
+        strength = shade * (.10 if mode == 'optical' else .16)
+    padding = (math.ceil(offset + spread * math.sqrt(2 * math.log(strength / SHADOW_CUTOFF)))
+               if strength > SHADOW_CUTOFF else 0)
+    bounds = padded_bounds(scene, box, padding)
+    left, top, _, _ = bounds
+    depth, nx, ny = pane_geometry(box, radius, bounds)
+    facing = np.clip(nx * lx + ny * ly, -1, 1)
     favor = (.5 + .5 * facing) ** lobe_power
+    if wrong_glow:
+        # Only the diagnostic composite paints the opposite glow onto the
+        # scene instead of casting a dark shadow. The geometry is shared.
+        shadow = bell(depth, spread) * (.67 * (.15 + .72 * (1 - favor) ** 3))
+    else:
+        shadow = bell(depth + offset, spread) * (strength * (.38 + .62 * (1 - favor)))
+    keep = np.s_[y0 - top:y0 - top + h, x0 - left:x0 - left + w]
+    depth, nx, ny, favor, facing = depth[keep], nx[keep], ny[keep], favor[keep], facing[keep]
+    mask = smooth(depth + .5)
     d = np.maximum(depth, 0)
+    yy, xx = grid((h, w))
+    u, v = (xx - (w - 1) / 2) / (w / 2), (yy - (h - 1) / 2) / (h / 2)
+    along, across = u * lx + v * ly, v * lx - u * ly
+    tint, light_color, dark_color = rgb(p['material_tint']), rgb(WHITE), rgb(CAST_COLOR)
     rim_coverage = min(1., 2 * rim_size)
     rim = rim_coverage * bell(d - max(.48, .28 * rim_size), max(.32, .38 * rim_size))
     crown = rim_coverage * bell(d - 1.15 * rim_size, max(.40, (.65 + rough) * rim_size))
     soft_edge = bell(d - .19 * softness, max(.55, (.35 + rough) * softness))
 
-    # Controls are purposely independent: blur acts on the scene, transmission
-    # mixes local detail with broad ambient color, then opacity sets veil coverage.
-    local = blur(scene, p['diffusion'] * size)
-    ambient = blur(scene, .27 * size)
-    if p['refraction_strength']:
-        # A rounded lip compresses the scene just inside the silhouette;
-        # a gentler, opposite curvature affects the center. The two weighted
-        # unit-or-shorter vectors keep total displacement within the preset.
-        inset = bell(d, max(2 * rim_size, .051 * size))
-        curve = .31 * (1 - inset) / np.maximum(np.hypot(dx, dy), half)
-        limit = size * p['refraction_strength']
-        local = sample(local, x + limit * (curve * dx - inset * nx),
-                       y + limit * (curve * dy - inset * ny))
-    transmitted = mix(ambient, local, p['transmission'])
-    light_color, dark_color = rgb(WHITE), rgb('#182934')
-    dark_cast = shade * (.10 if mode == 'optical' else .16)
+    if failure not in ('slab', 'alpha', 'flat'):
+        ambient, transmitted, light, fill = backdrop_fields(scene, box, mode, p, d, nx, ny, u, v, lx, ly, rim_size)
 
     if failure == 'slab':
         # The rejected single opaque face with an artificial, even inset bevel.
         body = mix(tint * .69, tint, 1 - bell(d - 3, 2.4))
         body = mix(body, light_color, .6 * bell(d, 1.15))
-    elif failure == 'alpha':
-        body = mix(scene, tint, p['opacity'])
-    elif failure == 'flat':
-        body = mix(scene, tint, p['opacity'])
-        body = mix(body, light_color, .53 * rim)
+    elif failure in ('alpha', 'flat'):
+        source = np.asarray(scene[y0:y0 + h, x0:x0 + w], dtype=np.float32)
+        body = mix(source, tint, p['opacity'])
+        if failure == 'flat':
+            body = mix(body, light_color, .53 * rim)
     elif mode == 'silver':
         body = mix(transmitted, tint, p['opacity'])
         horizontal = np.abs(ny) ** 2.4
-        tilt = (np.clip(-dy / half, -1, 1) + 1) / 2
+        tilt = (np.clip(-v, -1, 1) + 1) / 2
         body *= (1 - shade * (.10 + .29 * (1 - tilt)))[..., None]
         body = mix(body, dark_color, shade * (.28 * soft_edge + .74 * rim) * (1 - horizontal))
         body = mix(body, light_color, horizontal * (p['rim_luminance'] * rim +
@@ -192,8 +334,6 @@ def surface(scene, tile, mode, p, *, illuminated_from=None, canvas=None, failure
         # A lens sees its own environment; the cold/warm balance is not a fixed
         # color effect painted over the scene. Shoulder reflection is separate
         # from the directional rim, and the opposite direction can catch fill.
-        light = sample(ambient, np.asarray(cx + lx * .73 * size), np.asarray(cy + ly * .73 * size))
-        fill = sample(ambient, np.asarray(cx - lx * .76 * size), np.asarray(cy - ly * .76 * size))
         light_luma, fill_luma = light @ LUMA, fill @ LUMA
         facing_veil = bell(along - .79, .36 + .30 * rough)
         ambient_luma = ambient @ LUMA
@@ -226,23 +366,39 @@ def surface(scene, tile, mode, p, *, illuminated_from=None, canvas=None, failure
     if p['microtexture_intensity']:
         body += (p['microtexture_intensity'] * (.38 + .62 * soft_edge) * noise(depth.shape, 19))[..., None]
 
-    if canvas is not None:
-        scene = canvas
-    if failure == 'glow':
-        # Wrong-side highlight is drawn on the same unchanged environment.
-        aura = bell(depth, 2.6 + softness) * (.15 + .72 * (1 - favor) ** 3)
-        scene = mix(scene, rgb('#D3F6FF'), .67 * aura)
+    if wrong_glow:
         body = mix(body, rgb('#E9FCFF'), .76 * bell(d, 1.6) * (1 - favor) ** 3)
-        dark_cast = 0
-    cast = bell(depth + .29 * softness, max(.65, softness)) * (.38 + .62 * (1 - favor))
-    scene = mix(scene, dark_color, dark_cast * cast)
-    return mix(scene, body, alpha)
+    np.clip(body, 0, 1, out=body)
+    return SurfaceLayers(body, mask, shadow, (left, top))
 
 
-def glyph_stencil(tile, name):
+def _paint(canvas, box, layers, cast_color):
+    def blend(patch, color, alpha):
+        values = np.asarray(patch, dtype=np.float32)
+        if values is patch:
+            patch[:] = mix(values, color, alpha)
+        else:
+            np.copyto(patch, mix(values, color, alpha), where=alpha[..., None] != 0)
+
+    x, y = layers.shadow_origin
+    h, w = layers.shadow_alpha.shape
+    blend(canvas[y:y + h, x:x + w], rgb(cast_color), layers.shadow_alpha)
+    x, y, w, h = box
+    blend(canvas[y:y + h, x:x + w], layers.body, layers.mask)
+
+
+def surface(scene, box, mode, p, *, radius=None, illuminated_from=None, canvas=None, failure=None):
+    """Composite onto a fresh frame, sampling from scene, never from canvas."""
+    layers = _surface_layers(scene, box, mode, p, radius, illuminated_from, failure)
+    rendered = (scene if canvas is None else canvas).copy()
+    _paint(rendered, box, layers, '#D3F6FF' if failure == 'glow' else CAST_COLOR)
+    return rendered
+
+
+def glyph_stencil(box, name):
     """A sharp, independently drawn foreground. Supersample only this patch."""
-    cx, cy, size = tile
-    side = int(size)
+    x, y, w, h = box
+    side = min(w, h)
     oversampling = 4
     length = side * oversampling
     patch = Image.new('L', (length, length))
@@ -294,7 +450,7 @@ def glyph_stencil(tile, name):
         draw.ellipse(dot, fill=255)
 
     mask = patch.resize((side, side), Image.Resampling.LANCZOS)
-    left, top = round(cx - (side-1)/2), round(cy - (side-1)/2)
+    left, top = x + (w - side) // 2, y + (h - side) // 2
     return mask, (left, top, left + side, top + side)
 
 
@@ -327,16 +483,16 @@ def support_light_ink(face, stencil, ink):
     face.paste(to_image(srgb_rgb(linear * (1 - attenuation[..., None]))), box)
 
 
-def control(environment, mode, p, tile=ATLAS_TILE, *, failure=None):
+def control(environment, mode, p, box=ATLAS_BOX, *, failure=None):
     scene, angle = environment
-    image = to_image(surface(scene, tile, mode, p, illuminated_from=angle, failure=failure))
-    cx, cy, _ = tile
-    patch = np.asarray(image)[int(cy)-4:int(cy)+5, int(cx)-4:int(cx)+5]
+    image = to_image(surface(scene, box, mode, p, illuminated_from=angle, failure=failure))
+    cx, cy = map(int, box_center(box))
+    patch = np.asarray(image)[max(0, cy-4):cy+5, max(0, cx-4):cx+5]
     ink = INK if patch.mean() > 144 else WHITE
     if failure == 'weak':
         ink = '#738289'
-    mask, box = glyph_stencil(tile, 'aperture')
-    image.paste(ink, box, mask)
+    mask, glyph_box = glyph_stencil(box, 'aperture')
+    image.paste(ink, glyph_box, mask)
     return image
 
 
@@ -354,7 +510,7 @@ def calibration_scene(kind):
         a, b, c, calibration = '#819A91', '#325C70', '#E8BE8F', '#E9DFB5'
         angle = 33
     lx, ly = light_vector(angle)
-    cx, cy, _ = ATLAS_TILE
+    cx, cy = box_center(ATLAS_BOX)
     spot = bell(x - cx - 86 * lx, 83) * bell(y - cy - 86 * ly, 63)
     scene = mix(rgb(a), rgb(b), ramp)
     scene = mix(scene, rgb(c), spot * .78)
@@ -404,12 +560,12 @@ def atlas(presets, environments):
 
 def optical_face(backdrop, tiles, p, direction):
     """Return the actual pre-ink backing and the stencils used to paint it."""
-    rendered = backdrop
+    rendered = backdrop.copy()
     stencils = []
-    for name, cx, side in tiles:
-        tile = (cx, 59.5, side)
-        rendered = surface(backdrop, tile, 'optical', p, illuminated_from=direction, canvas=rendered)
-        stencils.append(glyph_stencil(tile, name))
+    for name, box in tiles:
+        layers = surface_layers(backdrop, box, 'optical', p, illuminated_from=direction)
+        _paint(rendered, box, layers, CAST_COLOR)
+        stencils.append(glyph_stencil(box, name))
     face = to_image(rendered)
     for stencil in stencils:
         support_light_ink(face, stencil, WHITE)
@@ -420,10 +576,11 @@ def authored_scenes():
     """An analytic environment per study; no photographs or reference pixels."""
     y, x = grid((120, 260))
     studies = (
-        ('Single display', 232, ('#173944', '#47737B', '#C9C5A5'), (('display', 123.5, 82),)),
+        ('Single display', 232, ('#173944', '#47737B', '#C9C5A5'), (('display', (83, 19, 82, 82)),)),
         ('Four equal tiles', 313, ('#25283F', '#656084', '#DAB199'),
-         (('folder', 39.5, 46), ('sliders', 99.5, 46), ('layers', 159.5, 46), ('pause', 219.5, 46))),
-        ('Single bolt', 54, ('#183140', '#497179', '#C2AB87'), (('bolt', 138.5, 82),)),
+         (('folder', (17, 37, 46, 46)), ('sliders', (77, 37, 46, 46)),
+          ('layers', (137, 37, 46, 46)), ('pause', (197, 37, 46, 46)))),
+        ('Single bolt', 54, ('#183140', '#497179', '#C2AB87'), (('bolt', (98, 19, 82, 82)),)),
     )
     for label, direction, colors, tiles in studies:
         lx, ly = light_vector(direction)
@@ -437,10 +594,11 @@ def authored_scenes():
 
 
 OPTICAL_STUDIES = (
-    ('01-display', 'Single display', (83, 14, 177, 106), 25, 222, (('display', 129.5, 82),)),
-    ('02-icon-row', 'Four equal tiles', (12, 30, 248, 90), -53, 230,
-     (('folder', 41.5, 48), ('sliders', 99.5, 48), ('layers', 157.5, 48), ('pause', 215.5, 48))),
-    ('03-bolt', 'Single bolt', (83, 14, 177, 106), 24, 52, (('bolt', 129.5, 82),)),
+    ('01-display', 'Single display', (83, 14, 94, 92), 25, 222, (('display', (89, 19, 82, 82)),)),
+    ('02-icon-row', 'Four equal tiles', (12, 30, 236, 60), -53, 230,
+     (('folder', (18, 36, 48, 48)), ('sliders', (76, 36, 48, 48)),
+      ('layers', (134, 36, 48, 48)), ('pause', (192, 36, 48, 48)))),
+    ('03-bolt', 'Single bolt', (83, 14, 94, 92), 24, 52, (('bolt', (89, 19, 82, 82)),)),
 )
 
 
@@ -491,14 +649,12 @@ def material_errors(presets, environments):
     for i, (mode, environment, failure, label, notes) in enumerate(errors):
         y = 105 + i * 158
         p = presets[mode]
-        tile = ATLAS_TILE
-        if failure == 'weak':
-            tile = (103.5, 59.5, 32)
+        box = (88, 44, 32, 32) if failure == 'weak' else ATLAS_BOX
         plate.text(18, y, label, dim=True)
-        plate.paste(control(environment, mode, p, tile), 18, y + 18)
+        plate.paste(control(environment, mode, p, box), 18, y + 18)
         if failure == 'weak':
             p = dict(p, rim_luminance=.14, specular_intensity=.08, refraction_strength=.025)
-        plate.paste(control(environment, mode, p, tile, failure=failure), 238, y + 18)
+        plate.paste(control(environment, mode, p, box, failure=failure), 238, y + 18)
         for j, line in enumerate(notes):
             plate.text(460, y + 50 + j * 18, line, dim=j > 0)
         if i < len(errors) - 1:

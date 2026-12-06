@@ -12,6 +12,8 @@ Trace the solid signal and water paths first: the controller enables the pump on
 
 The [standalone vector drawing](../examples/greenhouse.svg) keeps the backdrop shape, text, icons and connectors editable. The glass faces and their casts are local raster samples of that backdrop, not live effects. Resample them if the backdrop or blocks move.
 
+For a **light presentation**, inspect the [worked slide](light-slides.md) separately from this diagram: the mint field should recede while the headline and editable values lead. Open the saved presentation, edit a long label and render it again; an image exported by the authoring script alone does not test the editor.
+
 ## Optical targets: compare at the same size
 
 ![Three authored lighting studies; each shows the unoccupied scene next to the same scene behind glass.](../examples/optical-scenes.png)

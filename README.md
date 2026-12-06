@@ -12,10 +12,11 @@ In the [editable greenhouse diagram](examples/greenhouse.svg), follow the solid 
 - **Silver:** open [the editable measurement diagram](examples/blocks.svg). Follow the solid forward path and dashed return on a white page.
 - **Frosted:** open [the local interface study](examples/tiles.html) or use its [tile stylesheet](assets/glass.css). Change the backdrop, try the keyboard, then toggle **Opaque surfaces**. The [first-edition preview](examples/tiles-preview.png) is preserved for comparison.
 - **Optical:** follow one edge from a [clean scene into the glass](examples/optical-scenes.png). The [visual guide](references/visual-review.md) explains how to compare a render with a user-supplied reference locally, without distributing their artwork.
+- **Light presentations:** open the [editable packing-time slide](examples/packing-study.pptx) or its [rendered preview](examples/packing-study.png). The [backdrop recipe and slide guide](references/light-slides.md) explain how to reproduce it and which parts stay editable.
 
 ## Install as a skill
 
-Use the `glass-design/` folder with `SKILL.md` at its root. If your host takes skill archives, use the complete folder, including `references/`, `examples/`, and `assets/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
+Use the `glass-design/` folder with `SKILL.md` at its root. If your host takes skill archives, include `references/`, `examples/`, `assets/` and `tools/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
 
 For agents that discover project-local skills under `.agents/skills`, run this from the **target project's root**:
 

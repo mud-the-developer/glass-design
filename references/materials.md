@@ -4,6 +4,8 @@ To compare materials, follow one recognizable background edge through the compon
 
 A useful way to think about one point on the face: sample the clean scene at a coordinate offset by the edge shape, with the chosen diffusion. Mix local detail with broad illumination, then add the body veil, inner shade, and reflected light. Draw the foreground last. Flat media can approximate those steps with registered layers; no particular shader is required.
 
+For a rectangular pane, the **shorter side** sets rim width, shadow softness, diffusion, displacement and the default corner radius. The center-to-edge light and thickness fields follow each axis separately. Do not stretch a rendered square: the rim along the long dimension will thicken and its backdrop will no longer register. Use the chosen radius directly; there is no fixed slide-point cap.
+
 ## Layer stack, from back to front
 
 **Essential** means the cue must survive the export, not that it needs a separate graphic object. **Restrained** means suppress it where it competes with the information. **Optional** means omit it unless it improves the result at its real size.
@@ -35,10 +37,20 @@ The [machine-readable presets](presets.json) are starting points, not measured o
 | `rim_luminance` | 0.15–0.60 | 0.10–0.50 | 0.15–0.90 | Reflection strength relative to the scene, not an absolute white border. |
 | `internal_shading` | 0.04–0.22 | 0.03–0.22 | 0.08–0.40 | Amount of inner shade. Keep the central reading field quiet. |
 | `specular_intensity` | 0.02–0.25 | 0.04–0.30 | 0.18–0.85 | Strength of localized highlights. Lower it before sacrificing a mark's contrast. |
-| `light_direction` | keep the Silver rim signature | follow broad illumination | follow the scene per object or shot | Screen-plane direction **toward the source**, clockwise from right: 0° right, 90° down. Use 0–360°, not a universal upper-left light. |
+| `light_direction` | keep the Silver rim signature | follow broad illumination | follow the scene per object or shot | Direction **toward the source**, clockwise from screen right (90° down). An explicit angle wins; otherwise read the local clean scene, falling back to the preset if it gives no reliable direction. |
 | `surface_roughness` | 0.40–0.90 | 0.55–1 | 0.05–0.45 | Higher values broaden/soften reflections. Roughness is not a request to blur foreground text. |
 | `microtexture_intensity` | 0–0.005 | 0–0.015 | 0–0.02 | Fine grain amplitude. Default to zero if it cannot be resolved cleanly. |
 | `corner_radius` | 0.06–0.25 s | 0.10–0.32 s | 0.10–0.32 s | Match geometry across comparisons; do not try to create depth by rounding more. |
 | `shadow_softness` | 0–0.07 s | 0.015–0.12 s | 0.015–0.14 s | Spread/softness of the contact shadow, not its darkness. Usually omit the cast shadow for paper. |
 
 Tune in order: scene and silhouette → transmission and veil → diffusion **or** displacement → thickness and light → foreground contrast. If the mode is wrong, fix the optical cue first. More glow will not turn Frosted into Optical.
+
+## Rendering a pane without flattening its text
+
+The optional Python renderer takes `(x, y, width, height)` in integer image pixels, not `(center_x, center_y, side)`. A square is just a box with equal sides. Supply the clean scene as an RGB array of floats from 0 to 1. If the pane sits on an opaque group panel, paint that panel into the clean scene first; do not sample a finished neighboring card or its text.
+
+```python
+layers = surface_layers(scene, (80, 50, 360, 140), 'optical', presets['optical'])
+```
+
+`layers.body` is the unmasked, scene-colored face at the box size. In a vector editor use it as the native rounded shape's picture fill; in a raster composite clip it once with `layers.mask`. Place `CAST_COLOR` at `layers.shadow_origin` using `layers.shadow_alpha` for opacity, **behind** the face. `surface(...)` gives the finished composite instead. Both accept `radius=` in pixels and `illuminated_from=` in degrees; omitting the angle requests scene lighting, not a fixed upper-left light.

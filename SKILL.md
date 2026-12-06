@@ -15,6 +15,8 @@ Fit the composition to the content. Tighten unused space without sacrificing lab
 
 Start a diagram on a quiet field. If the glass needs a visible backdrop, carry one soft change in light behind several blocks: Silver hides the edge, Frosted spreads it, and Optical bends it at its rim. Keep arrows and labels sharper and higher in contrast. A plain page is fine for print; use repeating cubes, grids, or stripes only when requested, meaningful, or needed to test a material.
 
+For a **light presentation**, start the slide itself with a pale blue-gray field and a faint mint texture ([backdrop and editable example](references/light-slides.md)). The diagram inside has its own backdrop. Do not texture a source photograph, plot, table or print figure to match the slide. If the texture competes with the contents, reduce it; an explicit background choice still wins.
+
 ## Select the surface by its job
 
 | Mode | Prefer it for | What should be visible |
