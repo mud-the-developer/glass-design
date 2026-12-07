@@ -6,6 +6,8 @@ For “What's next?”, put each project on a row of a plain table. Align its ne
 
 A small chart on an overview amounts to an editorial choice: one result gets more attention. Keep it when that result opens the discussion. Compare the same overview with the same values as plain text instead. If the chart only repeats the numbers, or implies a ranking across unlike units, leave it out.
 
+Choose the surface separately from the layout. For a status scan, equal rows can stay plain; making the most colorful result refractive would give it an unsupported priority. If the chair has named a decision, try a distinct surface behind the decision, not behind its data cells. Remove just that finish at projection size: if the heading already does the job and the rim distracts, keep the heading plain.
+
 ## Result: what did the improvement cost?
 
 **Fictional example.** A tile inspector runs two methods on the same batch with 40 known defects. One pass finds 31 in 9 minutes; two passes find 37 in 12 minutes. The second method finds **6 more defects for 3 extra minutes per batch**. The batch is matched; the time budget is not. These two observations do not establish what either method would find at an unmeasured time.
@@ -17,6 +19,8 @@ A small chart on an overview amounts to an editorial choice: one result gets mor
 Use measured cost on one axis and outcome on the other when the reader needs the tradeoff. Label the observed methods; don't connect dots if the line would imply unmeasured operating points. If the reader needs an exact value for each setting, a table with adjacent outcome and cost columns may work better. For a bar chart, measure length from zero and keep comparable bars on the same scale; don't put seconds and counts on one scale. Keep the plotting field opaque and the units, denominator and comparison group visible at the intended size. Compute differences from the source values before rounding for display.
 
 Use the **[lab edition](../examples/inspection-lab.png)** when readers need to check the method, the source values and the limits. The scatter plot locates each observed setting; the table gives the exact counts and times. Use the **[talk edition](../examples/inspection-talk.png)** when the audience needs the result first. Its headline gives the tradeoff, and two aligned bar charts let the audience compare the methods without mixing units. Both bar charts start at zero. Both editions show the same two observations; neither estimates performance at an intermediate time or across batches. The [original tradeoff plot](../examples/inspection-tradeoff.png) is preserved for comparison.
+
+These editions demonstrate **information design, not a glass finish**. In the [packing slide](light-slides.md), the plot is plain and the 25% card demonstrates Optical Glass: its face refracts the backdrop, not the number. The large, bold type carries the headline. Use that finish when it is part of the design brief, not just because a number is important.
 
 ## Study design: are the observations matched?
 
@@ -39,6 +43,8 @@ Each PNG includes a data-derived `Description`. To package the two audience edit
 ## Explanation: what actually crosses the boundary?
 
 In a fictional inspection system, a camera takes a tile image and its local processor locates flaws. Only the coordinates go to the repair station, which marks those locations on a tile map. Draw two groups, **Inspection camera** and **Repair station**. Inside the first, show the image becoming coordinates. Label the arrow crossing the groups **Flaw coordinates**; inside the second, show the marked map. A camera icon connected directly to a map would leave the reader guessing whether the whole image was sent.
+
+If you use glass here, try it behind the group or operation the audience needs to locate. Leave the arrow and its payload label sharp; the reader should still know what is sent if all faces are flattened. Giving every successive step a more reflective finish would imply importance that the source does not establish.
 
 In slides, make the group labels, payload and arrows editable in the slide editor. Plot measured data with a chart tool; use shapes for entities and operations, not hand-sized bars. A separate sketching or canvas tool isn't a required step.
 
