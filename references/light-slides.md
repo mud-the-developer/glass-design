@@ -12,6 +12,10 @@ The two bars, category labels and value labels belong to a native chart backed b
 
 Editing a cell changes the chart, not the slide title, cards, chart alternative or speaker notes. Revise those separately and check the axis bounds, or rebuild the slide as shown below to get 12 seconds saved and a 15% reduction. In the tested ONLYOFFICE chart-edit and save workflow, the decorative markers and chart alternative did not survive. Keep the original or rebuilt PPTX and check those fields in any edited copy you distribute.
 
+In LibreOffice Impress 26.8, activate the chart and open **Data Table**. The edited value remained editable after saving and reopening the presentation, but Impress removed the embedded worksheet and chart alternative. It retained all five decorative markers. Rebuild from the source values if recipients need the worksheet or an up-to-date summary.
+
+For a keyboard check of the **original** slide in Impress with the Orca screen reader, tab to the title and press **F2** to hear its text. The chart selection announced its alternative twice; its data table exposed both categories and values. Object navigation also announced the backdrop, plot backing and three shadows despite their decorative markers. Do not assume that marking an object decorative makes the editor skip it.
+
 ## The slide and the figure are separate surfaces
 
 Use the [authored mint backdrop](../examples/light-slide-backdrop.png) for a light slide; set the slide's own solid fill to `#E1E6E9` so it stays light if the image is omitted. The texture should read as a slight change of light, not a pattern. In the recipe, two broad, warped folds fade across the field. The mint shadow changes red and blue more than green; a narrow soft return of light softens each fold. A small seeded dither suppresses visible bands. No source photograph or meeting-deck artwork is needed.
