@@ -9,7 +9,15 @@ Start with the information that must survive a style change. For an interface, l
 
 ## Compose before styling
 
-Reuse an approved template, or choose the closest neutral layout for the actual structure. Establish the reading order before choosing effects. Show a device, action, quantity, or relationship with a meaningful image, icon, plot, or structural graphic when it communicates better than a paragraph. Never infer a relationship from a decorative image.
+Reuse an approved layout when it answers the reader's question. Otherwise choose the form before the material:
+
+| What does the reader need to know? | Form |
+|---|---|
+| What's next across projects? What should I remember about each one? | Align shared fields in a status table for scanning down a column. Use cards for a distinct takeaway per project. Add a small chart only when its comparison leads the discussion. |
+| What improved, and at what cost? | Plot the measurements. Put gain and cost together, name the baseline and units, and say what was held constant. Keep glass off axes, marks and table cells. |
+| Where does something change, and what crosses the boundary? | Group operations by where they happen. Label the handoff with what is actually sent and show what the receiver gets. Prefer editable shapes, connectors and labels in slides. |
+
+See [worked examples and final-size checks](references/choosing-the-figure.md). Use a picture when it helps identify a device or action, not as evidence of a relationship. If a plain table or sentence answers the question, do not add a figure just to apply a material.
 
 Fit the composition to the content. Tighten unused space without sacrificing label clearance, control targets, or the separation of unrelated groups. Use two type sizes by default: main labels and supporting detail. Allow a third for a genuine title; use weight and placement for the rest.
 

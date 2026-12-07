@@ -9,6 +9,7 @@ In the [editable greenhouse diagram](examples/greenhouse.svg), follow the solid 
 ## Look, then build
 
 - Start with [the skill](SKILL.md). Compare the [same shape in all three materials](examples/material-atlas.png); use [material construction and presets](references/materials.md) and the [renderer notes](references/renderers.md) when building your own. No installation is needed to view the plates.
+- **Research figures and summaries:** [choose a table, cards, a plot or a diagram](references/choosing-the-figure.md) based on what the reader must compare. The fictional inspection example pairs a detection gain with its time cost.
 - **Silver:** open [the editable measurement diagram](examples/blocks.svg). Follow the solid forward path and dashed return on a white page.
 - **Frosted:** open [the local interface study](examples/tiles.html) or use its [tile stylesheet](assets/glass.css). Change the backdrop, try the keyboard, then toggle **Opaque surfaces**. The [first-edition preview](examples/tiles-preview.png) is preserved for comparison.
 - **Optical:** follow one edge from a [clean scene into the glass](examples/optical-scenes.png). The [visual guide](references/visual-review.md) explains how to compare a render with a user-supplied reference locally, without distributing their artwork.
