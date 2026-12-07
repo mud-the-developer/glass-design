@@ -10,31 +10,31 @@ A small chart on an overview amounts to an editorial choice: one result gets mor
 
 **Fictional example.** A tile inspector runs two methods on the same batch with 40 known defects. One pass finds 31 in 9 minutes; two passes find 37 in 12 minutes. The second method finds **6 more defects for 3 extra minutes per batch**. The batch is matched; the time budget is not. These two observations do not establish what either method would find at an unmeasured time.
 
-![One pass: 31 of 40 defects in 9 minutes. Two passes: 37 of 40 in 12 minutes.](../examples/inspection-tradeoff.png)
+![Lab figure: two unconnected points and a source table show 31 of 40 defects in 9 minutes for one pass, and 37 of 40 in 12 minutes for two passes.](../examples/inspection-lab.png)
+
+![Talk figure: six more defects for three extra minutes leads; two zero-based bar charts show the measured count and time for each method.](../examples/inspection-talk.png)
 
 Use measured cost on one axis and outcome on the other when the reader needs the tradeoff. Label the observed methods; don't connect dots if the line would imply unmeasured operating points. If the reader needs an exact value for each setting, a table with adjacent outcome and cost columns may work better. For a bar chart, measure length from zero and keep comparable bars on the same scale; don't put seconds and counts on one scale. Keep the plotting field opaque and the units, denominator and comparison group visible at the intended size. Compute differences from the source values before rounding for display.
 
-Use the project's plotting library or a data-backed chart in the destination editor. `mudplot` is one option, not a skill dependency. Keep the values and plotting recipe so the figure can be regenerated. This optional recipe uses `mudplot` 2.1 with its render support and writes the image in the current directory:
+Use the **[lab edition](../examples/inspection-lab.png)** when readers need to check the method, the source values and the limits. The scatter plot locates each observed setting; the table gives the exact counts and times. Use the **[talk edition](../examples/inspection-talk.png)** when the audience needs the result first. Its headline gives the tradeoff, and two aligned bar charts let the audience compare the methods without mixing units. Both bar charts start at zero. Both editions show the same two observations; neither estimates performance at an intermediate time or across batches. The [original tradeoff plot](../examples/inspection-tradeoff.png) is preserved for comparison.
 
-```python
-import mudplot as mp
+## Study design: are the observations matched?
 
-samples = {"method": ["One pass", "Two passes"], "minutes": [9, 12], "found": [31, 37]}
-chart = (mp.plot(samples).theme("publication").scatter("minutes", "found")
-         .labels(x="Minutes per batch", y="Known defects found (of 40)")
-         .xlim(8, 13).ylim(28, 40).size(6, 3.4))
-fig = mp.render(chart.spec)
-ax = fig.axes[0]
-for method, x, y in zip(samples["method"], samples["minutes"], samples["found"]):
-    ax.annotate(f"{method}: {y} in {x} min", (x, y), xytext=(0, 9),
-                textcoords="offset points", ha="center", fontsize=11)
-gain = samples["found"][1] - samples["found"][0]
-cost = samples["minutes"][1] - samples["minutes"][0]
-ax.set_title(f"{gain} more defects for {cost} extra minutes per batch", loc="left", pad=12)
-ax.set_xticks(range(8, 14))
-ax.set_yticks([28, 32, 36, 40])
-fig.savefig("inspection-tradeoff.png", dpi=180, bbox_inches="tight", pad_inches=0.12)
+![Paired batches: P01 changes from 24 to 29, P02 from 30 to 32, and P03 from 39 to 36. Independent batches: U01 through U03 yield 23, 28 and 33 on one pass; U04 through U06 yield 26, 35 and 39 on two passes.](../examples/inspection-batches.png)
+
+The [batch-design example](../examples/inspection-batches.png) is a separate fictional study. It counts known defects found out of 40, using 9 minutes per batch for either method. In the paired panel, each line joins two measurements of the **same** batch ID. P01 and P02 gained 5 and 2 detections; P03 lost 3. In the independent panel, the methods used **different** batches: compare the two sets of dots, not rows, ranks or apparent neighbors. A dot shows an observation, not an estimate of uncertainty. The two panels illustrate different study designs; they are not pooled and no confidence intervals are shown.
+
+## Regenerate the inspection examples
+
+Viewing the PNGs needs no packages. To generate the three 1920 × 1080 figures from the skill folder, use Python with the optional `mudplot[render]` 2.1.0:
+
+```sh
+python3 tools/build_inspection.py --output-dir examples
 ```
+
+The editable fictional data are in [the builder](../tools/build_inspection.py). `BATCH.known` is the number of known defects; `BATCH.minutes` and `BATCH.found` contain the measured elapsed minutes per batch and defects found, in **one pass, two passes** order. Both editions read these fields and calculate the changes as two passes minus one pass. The separate `PAIRED` and `INDEPENDENT` records give a `batch_id`, `method` (`ONE` or `TWO`) and `found` count; `DESIGN_KNOWN` and `DESIGN_MINUTES` set their denominator and time budget. A connector requires exactly one observation per method for the same paired ID; independent IDs are never linked.
+
+Each PNG includes a data-derived `Description`. To package the two audience editions, run `python3 tools/build_inspection_deck.py --output inspection-editions.pptx` with the [slide builder dependencies](light-slides.md#reproduce). The slide titles are native text; the plots are images edited through the plotting recipe, not spreadsheet charts. The packer copies each description into the slide’s picture alternative and speaker notes.
 
 ## Explanation: what actually crosses the boundary?
 
@@ -46,4 +46,5 @@ In slides, make the group labels, payload and arrows editable in the slide edito
 
 - **Overview:** Can a reader find the next action down one column, or recall each project's headline from its card? Does a featured chart deserve the extra attention?
 - **Result:** Can the reader state the gain, cost, units and matched condition without subtracting two distant values or assuming equal budgets? Keep the paired takeaway in the figure or its visible caption.
+- **Study design:** Can the reader tell which points belong to the same batch? Does the figure distinguish observed variation from uncertainty in the comparison?
 - **Explanation:** Can the reader trace the handoff, name the payload and distinguish it from the local input? Reopen an editable deliverable in its destination editor and check that its labels and connectors are still separate objects.

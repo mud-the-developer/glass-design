@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frosted Glass · Blur calibration</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f7f5; color: #242522; font: 1rem/1.5 system-ui, sans-serif; }
+    main { --opaque-face: #e0e0e0; max-width: 90rem; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+    p { margin: 0; }
+    .eyebrow { color: #425754; font: 650 .875rem/1.5 ui-monospace, monospace; letter-spacing: .09em; text-transform: uppercase; }
+    h1 { margin: .3rem 0 .65rem; font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.08; font-weight: 620; letter-spacing: -.04em; }
+    .intro { max-width: 65ch; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1.5rem;
+      margin-top: 1.25rem; padding: .75rem 1rem .5rem;
+      background: #edf0ed; border: 1px solid #a5afaa; border-radius: .75rem;
+    }
+    .edge-control { flex: 1 1 16rem; min-width: 0; max-width: 23rem; }
+    .edge-label { display: flex; justify-content: space-between; gap: .5rem; font-weight: 650; }
+    .edge-value { font-variant-numeric: tabular-nums; }
+    .checks { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+    .checks label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+    input { margin: 0; accent-color: #28534e; }
+    input[type="range"] { display: block; width: 100%; height: 44px; }
+    input[type="checkbox"] { width: 1.15rem; height: 1.15rem; }
+    input:focus-visible { outline: 3px solid #1b4d66; outline-offset: 2px; }
+    .mode { margin: .6rem 0 1rem; color: #444e4b; font-size: .9375rem; }
+    .manual-mode, .system-mode, .forced-mode { display: none; }
+    [data-glass-effects="opaque"] .normal-mode { display: none; }
+    [data-glass-effects="opaque"] .manual-mode { display: inline; }
+
+    .comparison {
+      /* Match the shared stylesheet's veil density without adding another gradient. */
+      --veil: rgb(247 247 247 / 55%);
+      --diffusion: blur(7px);
+      --scene-paint:
+        repeating-linear-gradient(to bottom, rgb(20 35 51 / 14%) 0 4px, transparent 4px 8px),
+        linear-gradient(to right, rgb(22 49 94 / 38%) var(--edge, 50%), transparent var(--edge, 50%)),
+        linear-gradient(to bottom, #f7c6a6 31%, #c2e3d1 69%);
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
+    }
+    @media (min-width: 34rem) { .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 51rem) { .comparison { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 75rem) { .comparison { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    figure { margin: 0; }
+    .scene {
+      --pane-margin: 24px;
+      position: relative; height: 11rem; border-radius: 1rem;
+      background: var(--scene-paint);
+    }
+    .pane {
+      position: absolute; inset: var(--pane-margin);
+      display: grid; place-items: center; overflow: hidden;
+      border-radius: .75rem; outline: 1px solid #4b5555;
+      color: #101719;
+    }
+    .ink { position: relative; z-index: 1; display: grid; justify-items: center; gap: .3rem; font-weight: 650; }
+    .ink svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    [data-hide-ink] .ink { visibility: hidden; }
+    figcaption { padding: .6rem .1rem .2rem; }
+    figcaption h2 { margin: 0 0 .18rem; font-size: 1rem; }
+    figcaption p { color: #444e4b; font-size: .9375rem; }
+
+    figure:not(.clean) .pane { background: var(--solid-override, var(--pane-paint, var(--opaque-face))); }
+    .veil { --pane-paint: var(--veil); }
+    .enhanced { display: none; }
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .native { --pane-paint: var(--veil); }
+      .native .pane {
+        -webkit-backdrop-filter: var(--blur-override, var(--diffusion));
+        backdrop-filter: var(--blur-override, var(--diffusion));
+      }
+      .native .enhanced { display: inline; }
+      .native .unavailable { display: none; }
+    }
+    @supports (filter: blur(1px)) {
+      .registered { --pane-paint: transparent; }
+      .registered .pane::before, .registered .pane::after {
+        content: var(--copy-override, ""); position: absolute;
+      }
+      .registered .pane::before {
+        /* Undo the pane inset: the copied scene shares the original origin and size. */
+        inset: calc(-1 * var(--pane-margin));
+        background: var(--scene-paint); filter: var(--diffusion);
+      }
+      .registered .pane::after { inset: 0; background: var(--veil); }
+      .registered .enhanced { display: inline; }
+      .registered .unavailable { display: none; }
+    }
+    [data-glass-effects="opaque"] {
+      --solid-override: var(--opaque-face);
+      --blur-override: none;
+      --copy-override: none;
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      #calibration { --solid-override: var(--opaque-face); --blur-override: none; --copy-override: none; }
+      .normal-mode, [data-glass-effects="opaque"] .manual-mode { display: none; }
+      .system-mode { display: inline; }
+    }
+    @media (forced-colors: active) {
+      #calibration { --solid-override: Canvas; --blur-override: none; --copy-override: none; }
+      .normal-mode, .system-mode, [data-glass-effects="opaque"] .manual-mode { display: none; }
+      .forced-mode { display: inline; }
+      .scene { background: Canvas; outline: 1px solid CanvasText; }
+      .pane, .controls { border-color: CanvasText; outline-color: CanvasText; color: CanvasText; }
+      input:focus-visible { outline-color: Highlight; }
+    }
+    .protocol { max-width: 65ch; margin-top: 1.4rem; border-top: 1px solid #a5afaa; }
+    .protocol h2 { margin: .75rem 0 .35rem; font-size: 1.15rem; }
+    .protocol ol { margin: 0; padding-inline-start: 1.35rem; }
+    .protocol li + li { margin-top: .3rem; }
+  </style>
+</head>
+<body>
+  <main id="calibration">
+    <header>
+      <p class="eyebrow">Glass Design / Visual test</p>
+      <h1>Frosted Glass blur calibration</h1>
+      <p class="intro">Move one light–dark edge through five copies of the same scene. The sample outline, signal glyph and text stay in place. Only the treatment inside the outline changes.</p>
+    </header>
+    <section class="controls" aria-label="Calibration controls">
+      <div class="edge-control">
+        <div class="edge-label"><label for="edge">Shared edge position</label><span class="edge-value" aria-hidden="true">50%</span></div>
+        <input type="range" id="edge" min="15" max="85" value="50" aria-valuetext="50% from the left" disabled>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="hide-ink" disabled> Hide sample ink</label>
+        <label><input type="checkbox" id="opaque" disabled> Force opaque panes</label>
+      </div>
+    </section>
+    <noscript><p>JavaScript is needed to change the position or view. The samples show the default position.</p></noscript>
+    <p class="mode" role="status">
+      <span class="normal-mode">Compare sharp stripes with softened ones. The opaque fallback is always solid.</span>
+      <span class="manual-mode">Opaque view: only the clean control still shows the scene inside the outline.</span>
+      <span class="system-mode">System preference for less transparency or more contrast: only the clean control still shows the scene inside the outline.</span>
+      <span class="forced-mode">Forced colors: the test scene is hidden and the samples use system colors.</span>
+    </p>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="signal" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13"></circle>
+        <path d="m7 17 4 0 3-6 4 10 3-5h4"></path>
+      </symbol>
+    </svg>
+    <div class="comparison">
+      <figure class="clean">
+        <div class="scene" aria-hidden="true"><div class="pane"><div class="ink"><svg><use href="#signal"></use></svg><span>Signal ready</span></div></div></div>
+        <figcaption><h2>Clean control</h2><p>Untreated scene. The outline only marks where to look.</p></figcaption>
+      </figure>
+      <figure class="veil">
+        <div class="scene" aria-hidden="true"><div class="pane"><div class="ink"><svg><use href="#signal"></use></svg><span>Signal ready</span></div></div></div>
+        <figcaption><h2>Veil only</h2><p>Shared tint, no blur. Stripes stay sharp.</p></figcaption>
+      </figure>
+      <figure class="native">
+        <div class="scene" aria-hidden="true"><div class="pane"><div class="ink"><svg><use href="#signal"></use></svg><span>Signal ready</span></div></div></div>
+        <figcaption><h2>Native backdrop blur</h2><p><span class="enhanced">Browser samples the live backdrop; the veil goes on top.</span><span class="unavailable">Backdrop filter unavailable. Showing the opaque fallback, not a scene copy.</span></p></figcaption>
+      </figure>
+      <figure class="registered">
+        <div class="scene" aria-hidden="true"><div class="pane"><div class="ink"><svg><use href="#signal"></use></svg><span>Signal ready</span></div></div></div>
+        <figcaption><h2>Registered scene blur</h2><p><span class="enhanced">An aligned copy of this scene is blurred under the veil. No foreground is copied.</span><span class="unavailable">Scene filter unavailable. Showing the opaque fallback.</span></p></figcaption>
+      </figure>
+      <figure class="opaque">
+        <div class="scene" aria-hidden="true"><div class="pane"><div class="ink"><svg><use href="#signal"></use></svg><span>Signal ready</span></div></div></div>
+        <figcaption><h2>Opaque fallback</h2><p>Solid fill. No stripe, edge or scene color shows through.</p></figcaption>
+      </figure>
+    </div>
+    <section class="protocol">
+      <h2>Read the result</h2>
+      <ol>
+        <li>Hide sample ink and move the edge to 25%, 50% and 75%. The fine stripes and broad warm-to-cool tones stay put.</li>
+        <li>Compare the central stripes and the edge against <strong>Veil only</strong>. Real blur softens both while retaining broad scene color. If <strong>Native backdrop blur</strong> looks like the veil, the browser’s support for the syntax did not establish that it painted the effect.</li>
+        <li>Restore the ink to check that it stayed sharp and readable on both sides of the edge. Force opaque panes and check that no scene color leaks through the treated panes.</li>
+      </ol>
+    </section>
+  </main>
+  <script>
+    const calibration = document.getElementById('calibration');
+    const edge = document.getElementById('edge');
+    const edgeValue = document.querySelector('.edge-value');
+    const ink = document.getElementById('hide-ink');
+    const opaque = document.getElementById('opaque');
+    const forcedColors = matchMedia('(forced-colors: active)');
+
+    function updateEdge() {
+      const percent = `${edge.value}%`;
+      calibration.style.setProperty('--edge', percent);
+      edgeValue.textContent = percent;
+      edge.setAttribute('aria-valuetext', `${percent} from the left`);
+    }
+    function updateView() {
+      calibration.toggleAttribute('data-hide-ink', ink.checked);
+      calibration.dataset.glassEffects = opaque.checked ? 'opaque' : 'auto';
+      edge.disabled = forcedColors.matches;
+    }
+    edge.addEventListener('input', updateEdge);
+    ink.addEventListener('change', updateView);
+    opaque.addEventListener('change', updateView);
+    forcedColors.addEventListener('change', updateView);
+    ink.disabled = opaque.disabled = false;
+    updateEdge();
+    updateView();
+  </script>
+</body>
+</html>

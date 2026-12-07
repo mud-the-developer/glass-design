@@ -1,8 +1,16 @@
 # Light presentations
 
-![Packing-time example with editable data and type on a pale mint field.](../examples/packing-study.png)
+![Packing time: 80 seconds on a conventional bench and 60 seconds with a divided tray. The tray saves 20 seconds, or 25%.](../examples/packing-study.png)
 
 [Open the editable slide](../examples/packing-study.pptx). This is a fictional packing experiment: 80 seconds on a conventional bench versus 60 seconds with a divided tray. The bars share a zero; the saving is 20 seconds, or 25% of the original time. It is a worked example of reading order, not a claim about a real experiment.
+
+The slide has a title placeholder. The order of content objects is title, experiment context, comparison, summary cards, then interpretation. The clean backdrop, plot backing and contact shadows are decorative; the chart has alternative text, and the speaker notes describe the comparison and its conditions.
+
+## Edit the comparison
+
+The two bars, category labels and value labels belong to a native chart backed by an embedded worksheet. In ONLYOFFICE Desktop Editors, right-click the chart and choose **Edit data**. On `Sheet1`, change `B3` (the divided-tray time) from `60` to `68`, press Enter, and close the Chart Editor. Save a copy and reopen it to check that the tray bar reads `68 s`.
+
+Editing a cell changes the chart, not the slide title, cards, chart alternative or speaker notes. Revise those separately and check the axis bounds, or rebuild the slide as shown below to get 12 seconds saved and a 15% reduction. In the tested ONLYOFFICE chart-edit and save workflow, the decorative markers and chart alternative did not survive. Keep the original or rebuilt PPTX and check those fields in any edited copy you distribute.
 
 ## The slide and the figure are separate surfaces
 
@@ -26,10 +34,13 @@ Viewing the slide or backdrop needs no Python packages. From the skill folder, u
 python3 tools/light_backdrop.py --output /tmp/light-slide-backdrop.png
 ```
 
-The reference is a 1920 × 1080 PNG. The slide uses it at exactly two pixels per point and samples the same image for each material. To rebuild the example, use the checked-in reference, or regenerate it at `examples/light-slide-backdrop.png`. Only the slide example builder additionally needs `python-pptx` 1.0.2:
+The reference is a 1920 × 1080 PNG. The slide uses it at two pixels per point and samples the same image for each material. Use the checked-in backdrop or regenerate it at `examples/light-slide-backdrop.png`. The slide builder also needs `python-pptx` 1.0.2 with its XlsxWriter dependency for the embedded worksheet:
 
 ```sh
 python3 tools/build_slide.py --output /tmp/packing-study.pptx
+python3 tools/build_slide.py --tray-seconds 68 --output /tmp/packing-study-68.pptx
 ```
+
+`--tray-seconds` accepts positive whole seconds (default: 60). The bench stays at 80 seconds. The builder updates the chart scale, worksheet, headline, cards, alternative text and speaker notes together. A tray time of 80 seconds produces a tie; 120 seconds produces a 40-second, 50% increase.
 
 Use the [material construction guide](materials.md#rendering-a-pane-without-flattening-its-text) when drawing panes outside a presentation.

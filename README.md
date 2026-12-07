@@ -4,16 +4,16 @@ One portable design skill, three materials: **Silver** holds technical labels st
 
 ![Two silver sensors feed a frosted controller; it enables an optical pump to water the roots. A single change in background light reveals the materials.](examples/greenhouse.png)
 
-In the [editable greenhouse diagram](examples/greenhouse.svg), follow the solid arrows to the roots and the dashed moisture feedback back to the soil probe. The soil must be dry **and** the tank must contain water. All three materials share one continuous background edge; it is not a second flow line.
+In the [greenhouse diagram](examples/greenhouse.svg), the soil must be dry **and** the tank must contain water. Solid arrows lead to the roots; the dashed arrow is moisture feedback. In the [editable greenhouse slide](examples/greenhouse-handoff.pptx), move the pump to test its connections, then [refresh the glass](references/moving-a-pane.md) against its new background.
 
 ## Look, then build
 
 - Start with [the skill](SKILL.md). Compare the [same shape in all three materials](examples/material-atlas.png); use [material construction and presets](references/materials.md) and the [renderer notes](references/renderers.md) when building your own. No installation is needed to view the plates.
-- **Research figures and summaries:** [choose a table, cards, a plot or a diagram](references/choosing-the-figure.md) based on what the reader must compare. The fictional inspection example pairs a detection gain with its time cost.
+- **Research figures:** compare the [meeting and talk slides](examples/inspection-editions.pptx) built from the same observations. The [figure guide](references/choosing-the-figure.md) covers the time cost, paired batches and what an unmatched comparison cannot tell you.
 - **Silver:** open [the editable measurement diagram](examples/blocks.svg). Follow the solid forward path and dashed return on a white page.
-- **Frosted:** open [the local interface study](examples/tiles.html) or use its [tile stylesheet](assets/glass.css). Change the backdrop, try the keyboard, then toggle **Opaque surfaces**. The [first-edition preview](examples/tiles-preview.png) is preserved for comparison.
+- **Frosted:** try the [interface study](examples/tiles.html) or its [tile stylesheet](assets/glass.css). Use the [blur calibration panel](examples/blur-calibration.html) to compare a veil, native blur and a blurred copy over the same scene.
 - **Optical:** follow one edge from a [clean scene into the glass](examples/optical-scenes.png). The [visual guide](references/visual-review.md) explains how to compare a render with a user-supplied reference locally, without distributing their artwork.
-- **Light presentations:** open the [editable packing-time slide](examples/packing-study.pptx) or its [rendered preview](examples/packing-study.png). The [backdrop recipe and slide guide](references/light-slides.md) explain how to reproduce it and which parts stay editable.
+- **Light presentations:** open the [packing-time slide](examples/packing-study.pptx) or its [rendered preview](examples/packing-study.png). The [slide guide](references/light-slides.md) distinguishes the chart’s embedded data from its separate takeaway text.
 
 ## Install as a skill
 

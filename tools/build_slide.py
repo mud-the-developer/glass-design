@@ -8,9 +8,12 @@ import json
 from math import sqrt
 from pathlib import Path
 
+from lxml import etree
 from PIL import Image
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_DATA_LABEL_POSITION, XL_TICK_MARK
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -28,6 +31,8 @@ TITLE, MAIN, BODY = 36, 23, 17
 INK, MUTED = '182934', '3D5261'
 FIELD, RULE = 'F9FBFC', 'DCE4E8'
 BENCH, TRAY = 80, 60
+DECORATIVE_NS = 'http://schemas.microsoft.com/office/drawing/2017/decorative'
+DECORATIVE_EXT = '{C183D7F6-B498-43B3-948B-1728B52AA6E4}'
 
 
 def color(hex_value):
@@ -70,9 +75,27 @@ def rect(slide, name, box, hex_value):
     return item
 
 
+def _nonvisual(item):
+    return item._element.find(f'.//{qn("p:cNvPr")}')
+
+
+def _mark_decorative(item):
+    props = _nonvisual(item)
+    props.attrib.pop('descr', None)  # add_picture() defaults to a filename.
+    extensions = OxmlElement('a:extLst')
+    props.append(extensions)
+    extension = OxmlElement('a:ext')
+    extensions.append(extension)
+    extension.set('uri', DECORATIVE_EXT)
+    etree.SubElement(extension, f'{{{DECORATIVE_NS}}}decorative',
+                     nsmap={'adec': DECORATIVE_NS}, val='1')
+
+
 def picture(slide, name, image, box):
     item = slide.shapes.add_picture(image, *points(box))
     item.name = name
+    _mark_decorative(item)
+    return item
 
 
 def picture_fill(slide, item, image):
@@ -146,76 +169,153 @@ def label(slide, name, box, text, **style):
     paragraph(item.text_frame.paragraphs[0], text, **style)
 
 
-def chart(slide):
-    rect(slide, 'Plot field', (56, 118, 552, 224), FIELD)
-    label(slide, 'Plot heading', (78, 132, 500, 37), 'Packing time (seconds)',
-          size=MAIN, bold=True)
-    x0, span = 260, 246
-    for tick in range(0, BENCH + 1, 20):
-        x = x0 + span * tick / BENCH
-        rect(slide, f'Grid {tick} s', (x - .5, 180, 1, 108), RULE if tick else MUTED)
-        label(slide, f'Tick {tick} s', (x - 20, 290, 40, 25), str(tick),
-              ink=MUTED, align=PP_ALIGN.CENTER)
+def chart(slide, tray_seconds, alternative):
+    box = (56, 118, 552, 224)
+    _mark_decorative(rect(slide, 'Plot field', box, FIELD))
 
-    for name, seconds, y, fill in (
-        ('Conventional bench', BENCH, 193, '627787'),
-        ('Divided tray', TRAY, 249, '29586D'),
-    ):
-        width = span * seconds / BENCH
-        label(slide, f'{name} label', (78, y, 176, 25), name)
-        rect(slide, f'{name} bar', (x0, y, width, 25), fill)
-        label(slide, f'{name} time', (x0 + width + 12, y, 64, 25), f'{seconds} s', bold=True)
+    data = CategoryChartData()
+    data.categories = ('Conventional bench', 'Divided tray')
+    data.add_series('Packing time (seconds)', (BENCH, tray_seconds))
+    frame = slide.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, *points(box), data)
+    frame.name = 'Packing-time comparison'
+    _nonvisual(frame).set('descr', alternative)
+    native = frame.chart
+    native.has_title = True
+    paragraph(native.chart_title.text_frame.paragraphs[0], 'Packing time (seconds)',
+              size=MAIN, bold=True)
+    native.has_legend = False
+
+    plot = native.plots[0]
+    plot.gap_width = 115
+    plot.vary_by_categories = False
+    for point, ink in zip(plot.series[0].points, ('627787', '29586D')):
+        point.format.fill.solid()
+        point.format.fill.fore_color.rgb = color(ink)
+        point.format.line.fill.background()
+
+    plot.has_data_labels = True
+    labels = plot.data_labels
+    labels.show_value = True
+    labels.position = XL_DATA_LABEL_POSITION.OUTSIDE_END
+    labels.number_format = '0" s"'
+    apply_font(labels.font, size=BODY, ink=INK, bold=True)
+
+    categories = native.category_axis
+    categories.reverse_order = True  # Workbook order is also the top-to-bottom bar order.
+    categories.format.line.color.rgb = color(MUTED)
+    apply_font(categories.tick_labels.font, size=BODY, ink=INK, bold=False)
+
+    axis = native.value_axis
+    # The horizontal axis crosses at the bottom of the reversed category scale.
+    # ValueAxis.crosses instead sets where the *category* axis crosses the values.
+    axis._element.find(qn('c:crosses')).set('val', 'max')
+    axis.minimum_scale = 0
+    # Round each interval up to five seconds; leave at least one interval for the labels.
+    step = ((max(BENCH, tray_seconds) + 19) // 20) * 5
+    axis.maximum_scale = 5 * step
+    axis.major_unit = step
+    axis.tick_labels.number_format = '0'
+    axis.major_gridlines.format.line.color.rgb = color(RULE)
+    apply_font(axis.tick_labels.font, size=BODY, ink=MUTED, bold=False)
+    for item in (categories, axis):
+        item.major_tick_mark = XL_TICK_MARK.NONE
 
 
-def make_slide(backdrop, presets):
+def make_slide(backdrop, presets, *, tray_seconds=TRAY):
+    """Build a deck for a positive whole-second divided-tray time."""
+    if type(tray_seconds) is not int or tray_seconds <= 0:
+        raise ValueError('tray time must be a positive whole number of seconds')
+    difference = abs(tray_seconds - BENCH)
+    delta = f'{difference} {"second" if difference == 1 else "seconds"}'
+    percent = f'{100 * difference / BENCH:.2f}'.rstrip('0').rstrip('.') + '%'
+    if tray_seconds < BENCH:
+        headline = f'A divided tray cut packing time by {percent}'
+        time_summary = f'{delta} saved'
+        percent_summary = 'less packing time'
+        result = f'The tray saves {delta} ({percent} of the bench time).'
+    elif tray_seconds > BENCH:
+        headline = f'A divided tray took {percent} longer'
+        time_summary = f'{delta} longer'
+        percent_summary = 'more packing time'
+        result = f'The tray takes {delta} longer ({percent} more than the bench time).'
+    else:
+        headline = 'The tray and bench took the same time'
+        time_summary = f'{delta} apart'
+        percent_summary = 'change in packing time'
+        result = f'The two setups take the same time ({delta} difference, {percent}).'
+    alternative = (
+        f'Horizontal bars on a zero-based scale: conventional bench {BENCH} seconds; '
+        f'divided tray {tray_seconds} {"second" if tray_seconds == 1 else "seconds"}. {result}'
+    )
+    context = f'Both setups packed the same parts. The {BENCH}-second bench time is the baseline.'
+
     deck = Presentation()
-    deck.core_properties.title = 'Packing time with a divided tray'
+    deck.core_properties.title = headline
     deck.core_properties.subject = 'An editable glass-material example using fictional data'
     deck.core_properties.author = 'Glass Design'
     deck.core_properties.last_modified_by = 'Glass Design'
     deck.slide_width, deck.slide_height = points(SIZE)
-    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    slide = deck.slides.add_slide(deck.slide_layouts[5])  # Title Only
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = color('E1E6E9')
     with Image.open(backdrop) as source:
         scene = from_image(source.convert('RGB'))
-    picture(slide, 'Clean scene', str(backdrop), (0, 0, *SIZE))
+    title = slide.shapes.title
+    title.left, title.top, title.width, title.height = points((56, 54, 848, 55))
+    text_frame(title.text_frame)
+    paragraph(title.text_frame.paragraphs[0], headline, size=TITLE, bold=True)
+    # Keep the title as the first content object, above the decorative backdrop.
+    backdrop_shape = picture(slide, 'Clean scene', str(backdrop), (0, 0, *SIZE))
+    title._element.addprevious(backdrop_shape._element)
 
     label(slide, 'Experiment context', (56, 29, 848, 28), 'FICTIONAL PACKING-TIME EXPERIMENT',
           bold=True, ink=MUTED)
-    label(slide, 'Title', (56, 54, 848, 55), 'A divided tray cut packing time by a quarter',
-          size=TITLE, bold=True)
-    chart(slide)
+    chart(slide, tray_seconds, alternative)
 
-    silver, radius = pane(slide, scene, presets, 'Time saved', (634, 118, 270, 88), 'silver')
+    silver, radius = pane(slide, scene, presets, 'Time difference', (634, 118, 270, 88), 'silver')
     text_frame(silver, padding=(24, 12), radius=radius)
-    paragraph(silver.paragraphs[0], f'{BENCH - TRAY} seconds saved', size=MAIN, bold=True)
+    paragraph(silver.paragraphs[0], time_summary, size=MAIN, bold=True)
 
-    optical, radius = pane(slide, scene, presets, 'Relative reduction', (634, 222, 270, 120), 'optical')
+    optical, radius = pane(slide, scene, presets, 'Relative change', (634, 222, 270, 120), 'optical')
     text_frame(optical, padding=(24, 14), radius=radius)
-    paragraph(optical.paragraphs[0], f'{(BENCH - TRAY) / BENCH:.0%}', size=TITLE, bold=True)
-    paragraph(optical.add_paragraph(), 'less packing time')
+    paragraph(optical.paragraphs[0], percent, size=TITLE, bold=True)
+    paragraph(optical.add_paragraph(), percent_summary)
 
     label(slide, 'Interpretation heading', (56, 351, 848, 24), 'INTERPRETATION',
           bold=True, ink=MUTED)
     note, radius = pane(slide, scene, presets, 'Interpretation', (56, 378, 848, 132), 'frosted')
     text_frame(note, padding=(26, 18), radius=radius, wrap=True)
     p = note.paragraphs[0]
-    paragraph(p, 'Both setups packed the same parts. The 80-second bench time is the baseline.')
+    paragraph(p, context)
     # Keep note styling even if an editor replaces the entire paragraph.
     level = deepcopy(p._p.get_or_add_pPr())
     level.tag = qn('a:lvl1pPr')
     note._txBody.find(qn('a:lstStyle')).append(level)
+    slide.notes_slide.notes_text_frame.text = (
+        f'Fictional packing-time experiment. {context} {alternative}'
+    )
     return deck
+
+
+def _parse_tray_seconds(value):
+    try:
+        seconds = int(value)
+    except ValueError:
+        seconds = 0
+    if seconds <= 0:
+        raise argparse.ArgumentTypeError('enter a positive whole number of seconds')
+    return seconds
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True, help='destination .pptx file')
+    parser.add_argument('--tray-seconds', type=_parse_tray_seconds, default=TRAY,
+                        help=f'divided-tray time in positive whole seconds (default: {TRAY})')
     args = parser.parse_args()
     backdrop = ROOT / 'examples' / 'light-slide-backdrop.png'
     presets = json.loads((ROOT / 'references' / 'presets.json').read_text(encoding='utf-8'))['modes']
-    make_slide(backdrop, presets).save(args.output)
+    make_slide(backdrop, presets, tray_seconds=args.tray_seconds).save(args.output)
 
 
 if __name__ == '__main__':
