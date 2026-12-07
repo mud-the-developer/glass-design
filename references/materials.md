@@ -22,6 +22,10 @@ For a rectangular pane, the **shorter side** sets rim width, shadow softness, di
 | 8. Microtexture | **Optional:** normally absent, especially in print. | **Optional:** very fine grain, never a substitute for diffusion. | **Optional:** restrained, surface-bound grain. Turn it off if it flickers, bands, or dirties the icon. |
 | 9. Sharp foreground | **Essential:** text, ports, axes and arrows stay editable where possible. | **Essential:** content, state and focus are outside the blurred layer. | **Essential:** composite icons and type after all displacement, shading and grain. |
 
+## Paired accents
+
+For the skill’s own accent pairs, set both main fills to lightness `0.80` in OKLCH (lightness, chroma and hue). Do not change a supplied palette to match that value. Keep text and boundaries readable against the finished surface. A backdrop color visible through glass is not a new accent.
+
 ## Tuning controls
 
 The [machine-readable presets](presets.json) are starting points, not measured optical constants. The table gives working intervals. Let the final-size render override a number. Lengths are fractions of the shorter component side **s**: `0.02` is two drawing units on a 100-unit tile. Other strengths are normalized 0–1 artist controls. Native blur sliders, physical units, and color pipelines are not interchangeable.
