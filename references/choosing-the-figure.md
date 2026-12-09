@@ -20,7 +20,7 @@ Use measured cost on one axis and outcome on the other when the reader needs the
 
 Use the **[lab edition](../examples/inspection-lab.png)** when readers need to check the method, the source values and the limits. The scatter plot locates each observed setting; the table gives the exact counts and times. Use the **[talk edition](../examples/inspection-talk.png)** when the audience needs the result first. Its headline gives the tradeoff, and two aligned bar charts let the audience compare the methods without mixing units. Both bar charts start at zero. Both editions show the same two observations; neither estimates performance at an intermediate time or across batches. The [original tradeoff plot](../examples/inspection-tradeoff.png) is preserved for comparison.
 
-These editions demonstrate **information design, not a glass finish**. In the [packing slide](light-slides.md), the plot is plain and the 25% card demonstrates Optical Glass: its face refracts the backdrop, not the number. The large, bold type carries the headline. Use that finish when it is part of the design brief, not just because a number is important.
+These editions demonstrate **information design, not a glass finish**. In the [packing slide](light-slides.md), the plot is plain and the 25% card demonstrates Liquid Glass: its face refracts the backdrop, not the number. The large, bold type carries the headline. Use that finish when it is part of the design brief, not just because a number is important.
 
 ## Study design: are the observations matched?
 

@@ -22,7 +22,7 @@ Use the [authored mint backdrop](../examples/light-slide-backdrop.png) for a lig
 
 Judge the assembled slide, not the empty texture. If the field draws attention before the numbers, reduce its strength. A 99th-percentile color distance of about seven CIE76 units from the base is a useful reference for this particular pale field, not a requirement for every slide. Keep a chart or photograph on its own background. A diagram illustrating glass can still use a single traceable light/dark boundary inside its frame.
 
-An approved research-meeting deck keeps its opening, chronology and next-action line plain and frames one piece of evidence on each research page: an Optical card behind a headline number, or a Frosted pane for a finding and its limit, with the plot on its own white field. When the presenter questioned a Silver chart mount next to a Frosted finding, the chart mount took the Frosted finish too. Those choices were approved for *that deck*; neither “one Optical per slide” nor “white summaries only” is a general rule.
+An approved research-meeting deck keeps its opening, chronology and next-action line plain and frames one piece of evidence on each research page: a Liquid Glass card behind a headline number, or a Frosted pane for a finding and its limit, with the plot on its own white field. When the presenter questioned a Silver chart mount next to a Frosted finding, the chart mount took the Frosted finish too. Those choices were approved for *that deck*; neither “one Liquid per slide” nor “white summaries only” is a general rule.
 
 ## Keep the card editable
 
@@ -47,4 +47,4 @@ python3 tools/build_slide.py --tray-seconds 68 --output /tmp/packing-study-68.pp
 
 `--tray-seconds` accepts positive whole seconds (default: 60). The bench stays at 80 seconds. The builder updates the chart scale, worksheet, headline, cards, alternative text and speaker notes together. A tray time of 80 seconds produces a tie; 120 seconds produces a 40-second, 50% increase.
 
-Use the [material construction guide](materials.md#rendering-a-pane-without-flattening-its-text) when drawing panes outside a presentation.
+Use the [material construction guide](glassy-raster.md#rendering-a-pane-without-flattening-its-text) when drawing panes outside a presentation.

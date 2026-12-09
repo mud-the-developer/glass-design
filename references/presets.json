@@ -40,7 +40,7 @@
       "corner_radius": 0.22,
       "shadow_softness": 0.052
     },
-    "optical": {
+    "liquid": {
       "transmission": 0.95,
       "opacity": 0.24,
       "diffusion": 0.014,

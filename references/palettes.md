@@ -1,0 +1,51 @@
+# Palettes
+
+Color is decided apart from material. A project palette or brand color always wins: keep its values, and let the material supply only light and shade around them. The tokens below are for work that arrives with no palette.
+
+## Neutral base
+
+Prefer a solid matte canvas. Preserve pure white for publication or print when required. Shadows, highlights and transparency change the color beside a mark: check the export, not just this table.
+
+| Token | Value | Use |
+|---|---|---|
+| Canvas | `#E3E6EA` | Subordinate matte ground |
+| Primary Surface | `#FFFFFF` | Chart, text plate, foremost face |
+| Secondary Surface | `#F7F8FA` | Quiet group or inset |
+| Material Depth | `#C3C8CF` | Contact tone and nonfunctional separators |
+| Structural Edge | `#707780` | Functional silhouette, not a glint |
+| Secondary Ink | `#454A52` | Units, descriptions, secondary labels |
+| Primary Ink | `#17191C` | Headings, values, primary labels |
+
+**Contrast modes.** Balanced is the default. Soft uses a thinner structural edge for expressive compositions; Sharp uses a stronger, wider edge for technical figures and dense interfaces. Never soften essential ink. Control roughness, light direction/intensity, canvas luminance, structural edge and information contrast separately. A change of mode does not change the material, geometry, type size or data.
+
+Matte: keep diffuse light, define the silhouette and shorten the contact shadow. Polished: keep distinct bright and dark reflections, but place ink on a nonreflective plate. Glassy: keep a visible structural edge separate from the bright rim; reduce transmission or put a stable plate under labels on changing backgrounds.
+
+## Accents
+
+Use an accent only where it means something: the focal value, one category, a state. One accent is normal; two when the content has two kinds of thing. Encode the same meaning a second way (shape, dash, label), because color fails in grayscale and for many readers.
+
+The ten pairs sit at OKLCH lightness 0.80, so the two fills weigh the same on a light ground and both take dark ink. Do not shift a supplied palette to match that lightness.
+
+| # | Primary (circle, solid line) | Secondary (diamond, dashed line) |
+|---|---|---|
+| 01 | Blue `#80C5FF` | Amber `#EAB532` |
+| 02 | Cyan `#37D2F2` | Coral `#FFA383` |
+| 03 | Lavender `#C9ACFF` | Lime `#BBC93C` |
+| 04 | Violet `#B6B4FF` | Mint `#6AD895` |
+| 05 | Sky `#60CCFC` | Apricot `#FBA952` |
+| 06 | Orchid `#E8A0EC` | Gold `#DCBC33` |
+| 07 | Periwinkle `#A4BBFF` | Seafoam `#49D9B9` |
+| 08 | Aqua `#43D5DC` | Rose `#FDA1A0` |
+| 09 | Mauve `#D3AAF3` | Chartreuse `#A0D06B` |
+| 10 | Powder Blue `#97C1F7` | Peach `#F2AB83` |
+
+- Reuse the accent a project already approved. If a new accent matters and none exists, ask once; otherwise take pair 01, which the examples use.
+- An accent fill needs a darker outline or mark of the same hue for 3:1 against the surface (`#1C4B70` with Blue).
+- Text is ink, not accent.
+
+## Color and material
+
+- **Matte**: Ceramic and Clay take a tint as the face color; keep the tint light enough for dark ink, or switch the ink to white and check contrast.
+- **Polished**: only Glossy Enamel takes color. Chrome stays neutral; its reflections are white, gray and near-black.
+- **Glassy**: Silver Glass stays neutral. Frosted and Liquid Glass show the color behind them; that is the scene, not a new accent. An accent control under clear glass keeps its meaning.
+- Excluded everywhere: prism, iridescent, holographic and rainbow effects, neon glows, and chromatic fringes at glass edges.

@@ -1,23 +1,40 @@
 # Matter Design
 
-One portable design skill for material-inspired surfaces. Layout and information come first; each surface then gets the finish its role needs. It currently ships plain surfaces and three glass materials: **Silver** holds technical labels steady on paper; **Frosted** diffuses the scene behind a working interface; **Optical** bends the scene through a shaped surface. This repository was previously named `glass-design`.
+**Matte. Polished. Glassy.** Material-driven, visually expressive, structurally precise.
 
-![Two silver sensors feed a frosted controller; it enables an optical pump to water the roots. A single change in background light reveals the materials.](examples/greenhouse.png)
+One portable design skill. Layout and information come first; each surface then gets the material its role needs, or none. Matte is the foundation, and Polished and Glassy are added where content and hierarchy call for them. This repository was previously named `glass-design`; its Silver Glass look is preserved as a preset of the Glassy family.
 
-In the [greenhouse diagram](examples/greenhouse.svg), the soil must be dry **and** the tank must contain water. Solid arrows lead to the roots; the dashed arrow is moisture feedback. In the [editable greenhouse slide](examples/greenhouse-handoff.pptx), move the pump to test its connections, then [refresh the glass](references/moving-a-pane.md) against its new background.
+![Nine presets in three families: Soft Clay, Matte Ceramic, Satin Metal; Mirror Chrome, Liquid Chrome, Glossy Enamel; Silver Glass, Frosted Glass, Liquid Glass. Flat is the tenth, material-free option.](examples/matter/atlas.png)
 
-## Look, then build
+## Same content, three families
 
-- Start with [the skill](SKILL.md). Compare the [same shape in all three materials](examples/material-atlas.png); use [material construction and presets](references/materials.md) and the [renderer notes](references/renderers.md) when building your own. No installation is needed to view the plates.
-- **Research figures:** compare the [meeting and talk slides](examples/inspection-editions.pptx) built from the same observations. The [figure guide](references/choosing-the-figure.md) covers the time cost, paired batches and what an unmatched comparison cannot tell you.
-- **Silver:** open [the editable measurement diagram](examples/blocks.svg). Follow the solid forward path and dashed return on a white page.
-- **Frosted:** try the [interface study](examples/tiles.html) or its [tile stylesheet](assets/glass.css). Use the [blur calibration panel](examples/blur-calibration.html) to compare a veil, native blur and a blurred copy over the same scene.
-- **Optical:** follow one edge from a [clean scene into the glass](examples/optical-scenes.png). The [visual guide](references/visual-review.md) explains how to compare a render with a user-supplied reference locally, without distributing their artwork.
-- **Light presentations:** open the [packing-time slide](examples/packing-study.pptx) or its [rendered preview](examples/packing-study.png). The [slide guide](references/light-slides.md) distinguishes the chart’s embedded data from its separate takeaway text.
+Each scene keeps its content, layout, palette and type and changes only the materials. The content is illustrative.
+
+| Scene | Renders | Source |
+|---|---|---|
+| Scientific architecture diagram | [matte, polished, glassy](examples/matter/architecture.png) | `tools/matter_svg.py`, editable SVG per family in `examples/matter/` |
+| Technology slide | [matte, polished, glassy](examples/matter/slide.png) | same |
+| App interface | [matte, polished, glassy](examples/matter/app.png) | [one HTML page](examples/matter/app.html) with `?family=matte`, `polished` or `glassy`, styled by [matter.css](assets/matter.css) |
+
+How they were checked, and what was measured: [validation](references/validation.md).
+
+## Read, then build
+
+- Start with [the skill](SKILL.md). It loads a family file only when you draw that family: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md); plus [composition](references/composition.md) and [palettes](references/palettes.md).
+- **SVG:** `python3 tools/matter_svg.py --output-dir /tmp/matter --png` rebuilds the atlas and scenes (standard library; `--png` needs `rsvg-convert`). Import `surface`, `Shape` and `Doc` to draw your own.
+- **HTML:** link [matter.css](assets/matter.css) and add `class="m m-matte-ceramic"` (or any preset) to a container.
+
+### Glass studies from the original skill
+
+- **Silver Glass:** [the editable measurement diagram](examples/blocks.svg).
+- **All three glasses in one diagram:** the [greenhouse loop](examples/greenhouse.svg) ([render](examples/greenhouse.png)) and its [editable slide](examples/greenhouse-handoff.pptx); [move a pane](references/moving-a-pane.md), then refresh its glass.
+- **Frosted Glass:** the [interface study](examples/tiles.html) with its [tile stylesheet](assets/glass.css), and the [blur calibration panel](examples/blur-calibration.html).
+- **Liquid Glass:** follow one edge from a [clean scene into the glass](examples/liquid-scenes.png). Raster [tuning, baking and calibration](references/glassy-raster.md) covers the Python renderer and the [same shape in all three glasses](examples/material-atlas.png).
+- **Research figures and light slides:** the [figure guide](references/choosing-the-figure.md) with the [meeting and talk slides](examples/inspection-editions.pptx), and the [slide guide](references/light-slides.md) with the [packing-time slide](examples/packing-study.pptx).
 
 ## Install as a skill
 
-Use the `matter-design/` folder with `SKILL.md` at its root. If your host takes skill archives, include `references/`, `examples/`, `assets/` and `tools/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
+Use the `matter-design/` folder with `SKILL.md` at its root. If your host takes skill archives, include `agents/`, `compat/`, `references/`, `examples/`, `assets/` and `tools/`.
 
 For agents that discover project-local skills under `.agents/skills`, run this from the **target project's root**:
 
@@ -26,6 +43,23 @@ mkdir -p .agents/skills
 git clone https://github.com/mud-the-developer/matter-design.git .agents/skills/matter-design
 ```
 
-For another host, place the same checkout in its documented skill directory, under the name `matter-design`. Reload skill discovery and check that the resolved `SKILL.md` is the one you just cloned. This skill replaces `glass-design`; do not load both, since they answer the same requests. If the host already loads either skill, test in a separate project or profile; do not overwrite a managed installation.
+For another host, place the same checkout in its skill directory under the name `matter-design`, reload skill discovery and check that the resolved `SKILL.md` is the one you cloned. Do not overwrite a managed installation; test in a separate project or profile first.
 
-Example requests: “Make this measurement diagram readable at print size.” “Give the dashboard a diffusing panel and an opaque fallback.” “Match the refraction in this icon on the actual hero background.”
+Use `--contrast soft|balanced|sharp` for the vector examples, or `?family=glassy&contrast=soft` for the app. Balanced is the general default; the architecture and dense dashboard demonstrate Sharp.
+
+### Coming from `glass-design`
+
+For an explicit legacy invocation, install the entry **next to** `matter-design`. If an old installation is managed, migrate through its owner instead. For an unmanaged copy, first move the old folder outside skill discovery to a fresh backup directory:
+
+```sh
+(
+  if test -e .agents/skills/glass-design; then
+    backup=$(mktemp -d .agents/glass-backup.XXXXXX) && mv .agents/skills/glass-design "$backup/" || exit 1
+  fi
+  cp -R .agents/skills/matter-design/compat/glass-design .agents/skills/glass-design
+)
+```
+
+The entry has no rules of its own: it sends the agent to `matter-design` with Silver Glass as the default material, and maps Plain to Flat and Optical Glass to Liquid Glass. The raster preset key `optical` in `references/presets.json` is now `liquid`.
+
+Example requests: “Make this measurement diagram readable at print size.” “Restyle the dashboard; the controls should feel physical.” “Give this launch slide one chrome hero object.” “Match the refraction in this icon on the actual hero background.”

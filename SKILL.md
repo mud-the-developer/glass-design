@@ -1,44 +1,69 @@
 ---
 name: matter-design
-description: Design scientific figures, slides, interfaces and hero artwork with material-inspired surfaces. Choose plain surfaces, Silver Glass, Frosted Glass or Optical Glass by the job each surface does. Not for prose or code-only changes.
+description: Design or restyle scientific figures, architecture diagrams, charts, slides, interfaces, dashboards, hardware visuals, icons and brand artwork. Choose Matte, Polished, Glassy or Flat surfaces by role. Not for prose or code-only changes.
 ---
 
 # Matter Design
 
-Follow the requested style, language and output format. Reuse approved project choices unless the request overrides them. Preserve interface actions, labels and states; in figures, preserve values, units, groups, arrow directions and reading order. Use visual references for appearance, not as evidence for a claim or permission to copy a logo.
+**Matte. Polished. Glassy.** Material-driven, visually expressive, structurally precise.
 
-## Choose the form
+Matte is the foundation. Polished and Glassy are added, alone or together, where content, context and hierarchy call for them. The result should feel refined, tactile and precise, never decorative or futuristic.
 
-If no visual was requested and text suffices, use a sentence or plain table. Otherwise, choose the form by task:
+**Soft Materials, Sharp Information.** Use a restrained matte canvas and crisp boundaries. Choose contrast independently of finish: Balanced by default, Soft for expressive work, Sharp for scientific diagrams and dense interfaces. On the actual composite target at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and functional boundaries** in every mode. Strengthen hierarchy and edges before effects; remove an effect rather than lose information.
 
-- **Overview**: Use a status table to scan the same field across projects, or cards to recall one result per project. Feature a small chart only if its comparison leads the discussion.
-- **Comparison**: Show gain and cost together. Name the baseline, units and conditions held constant. Keep axes, marks and table cells free of glass.
-- **Process**: Group operations by where they happen. Label each handoff with what crosses the boundary and show what the receiver gets. Use a picture if it clarifies a device or action. In slides, prefer editable shapes, labels and connectors.
-- **Progress**: Put the prior state, this period's action and the current finding or limit on one timeline. End with the documented next action or open decision, or say no follow-up was chosen. Repeated glass cards do not tell that story.
+Follow the requested style, language and output format. Reuse choices the project or this conversation already settled; do not ask again or reload a reference you have read. Preserve interface actions, labels and states; in figures, preserve values, units, groups, arrow directions and reading order. A visual reference guides appearance; it is not evidence for a claim or permission to copy a logo.
 
-See [worked examples](references/choosing-the-figure.md). Leave room for labels and control targets. Use one type size for main labels and one for detail; add a third only for a title.
+## Workflow
 
-## Assign material by role
+1. **Understand** the content and what the audience must see first. If no visual was asked for and text suffices, write a sentence or a plain table.
+2. **Identify** the objects and their relationships: peers, groups, flows, the focal one.
+3. **Lay out** the structure: form, grouping, reading order, connectors. It must work with every surface Flat.
+4. **Choose materials**: one dominant, at most one complement, by role.
+5. **Configure** palette, typography, geometry, lighting and density, each on its own.
+6. **Implement** in the target's native, editable primitives.
+7. **Render and inspect** the real output at delivery size and at the smallest intended size.
+8. **Correct** what the render shows, render again, then report.
 
-Decide what readers should notice first. Treat peers alike unless the brief distinguishes one; match finishes when panes on different pages of a deck serve the same role. Style surfaces, not lettering, marks or connectors.
+Ask a question only when a wrong guess would change the deliverable; otherwise choose, proceed and state the choice.
 
-| Surface | Choose it when… | Look for this in the render |
-|---|---|---|
-| Plain | Readers scan comparable values; no surface needs emphasis. An entire page may stay plain. | Alignment, type and labels carry the hierarchy. |
-| Silver Glass | A labeled part needs a quiet, stable boundary. | A near-white face hides the backdrop; fine horizontal highlights and darker sides define its edge. |
-| Frosted Glass | A control or group needs separation without hiding its surroundings. | Broad backdrop colors survive; fine detail blurs behind sharp text. |
-| Optical Glass | The shape, thickness or refraction of an object is part of what the audience should see. | A backdrop feature bends at the curved rim; local light shapes highlights and inner shadow. |
+## Structure before material
 
-Emphasize key text with type or a quiet boundary, not refraction. Separate labels from arrowheads. For diffusion or refraction, locate backdrop detail **under that face**. Frame a claim and its limit together so no rim falls between them, and keep any supporting chart on its own opaque field inside that frame. Keep rules and neighboring text clear of the rim.
+- White, neutral gray and silver surfaces. Accents are few and mean something; a project palette or brand is kept as given.
+- Images and marks over text. Two type sizes, a third only for a title. No whitespace that separates nothing.
+- Text, charts, data marks, connectors and icons stay sharp, editable and outside every material effect.
+- Material reinforces hierarchy: peers look alike, and the focal object may carry more.
+- Avoid repeated card grids (Bento), heavy shadows, decorative gradients, glows, the generic AI look and clutter.
+- Never use prism, iridescent, holographic or rainbow effects, strong neon or color fringes.
 
-Honor explicit finishes, including an approved project baseline. When roles leave a tie, favor Silver for technical figures, Frosted for interfaces and Optical for hero artwork. Reuse approved accents; ask once if a new accent matters. Encode meaning with more than color. See [layers and presets](references/materials.md).
+## Materials
 
-For diagrams, one soft change of light behind several blocks makes the materials easier to distinguish. Keep arrows and labels sharp. For [light slides](references/light-slides.md), start with a pale blue-gray field and faint mint texture. Keep that texture off photos, plots and print figures.
+| Family | Presets | Light does this | Use it for |
+|---|---|---|---|
+| **Matte** | Soft Clay, Matte Ceramic, Satin Metal | Scatters. No reflection, no view through. | The base of most work: nodes, cards, panels, parts. Safe under text. |
+| **Polished** | Mirror Chrome, Liquid Chrome, Glossy Enamel | Reflects a bright window and a dark room. | The object to look at: a control, device, bezel or hero. No type on chrome. |
+| **Glassy** | Silver Glass, Frosted Glass, Liquid Glass | Hides, diffuses or bends the scene behind. | Quiet technical blocks (Silver); layers over a live scene (Frosted); a lens or hero (Liquid). |
+| Flat | no material | Nothing. | Charts, tables, long text, parents, and anything with no reason for a material. |
 
-## Check the export
+Each preset is defined by nine properties: roughness, metallicity, transmission, specular reflection, edge lighting, geometry, texture, shadow, and thickness. Read **only** the file for a family you are about to draw: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md). Each has construction recipes and fallbacks per renderer.
 
-Use native controls, editable vectors or an available plotter; see [renderer notes](references/renderers.md). Approximate an unavailable effect faithfully and disclose what is missing. Tint alone is not glass. Do not install an engine.
+Starting points, not rules; an explicit request or approved baseline wins:
 
-Inspect at delivery and smallest intended sizes: can you read the values or trace the handoff? Fit text with the real font and a wider substitute; do not rely on autofit. If optional glass competes, compare the same layout with only that face plain. Repair a requested finish rather than silently removing it, then render again. Compare supplied references at the same scale; otherwise use the [Optical lighting studies](references/visual-review.md).
+- Scientific figures, architectures: Matte Ceramic, Soft Clay, Silver Glass.
+- Apps, dashboards: Matte Ceramic, Frosted Glass, Satin Metal.
+- Hardware, industrial: Satin Metal, Mirror Chrome, Glossy Enamel.
+- Presentations, branding: Matte Ceramic, Liquid Chrome, Liquid Glass.
+- Charts, data visualization: Flat with selective accents.
 
-Tell the recipient where glass was used, why, and what cue survived the export—or why the page stayed plain. Distinguish editable content from baked effects, which need rebaking after a pane moves. If uninspected, say so and describe the intended treatment, not a verified result.
+Do not force a material onto content that gives no reason for one. Roles, pairings, geometry, lighting and density: [composition](references/composition.md). Neutral tokens and accent pairs when the project has no palette: [palettes](references/palettes.md).
+
+## Any renderer, natively
+
+Build with what the target edits: SVG paths and text, CSS on real controls, native slide shapes and text boxes, Figma layers, Canvas or shader code, a prompt for an image model. Do not rasterize an editable diagram, slide or interface to get a material. When a target cannot express a property, use the family file's fallback and say what was dropped. Do not install an engine.
+
+Ready-made, both optional: `tools/matter_svg.py` (`surface(doc, material, shape)`, standard library only) and `assets/matter.css` (`class="m m-<preset>"`, with opaque and forced-colors fallbacks).
+
+## Inspect, then report
+
+Look at the rendered output, not the source. Can you read the values and trace each handoff? Does text fit in the real font? Is the focal object first? Is any face fighting its label? Repair and render again. Checklist and the regression scenes: [validation](references/validation.md).
+
+Tell the recipient which materials were used where and why, what stayed editable, what is baked and needs rebaking after a move, and which fallback applied. If you could not render it, say so and describe the intended treatment, not a verified result.

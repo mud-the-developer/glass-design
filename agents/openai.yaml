@@ -1,0 +1,4 @@
+interface:
+  display_name: "Matter Design"
+  short_description: "Matte. Polished. Glassy. Material-driven visuals on a precise structure."
+  default_prompt: "Use $matter-design to design this figure, slide or interface: structure first, then materials by role."

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="804" viewBox="0 0 1440 804" role="img" aria-labelledby="title desc">
   <title id="title">Greenhouse irrigation loop</title>
-  <desc id="desc">Silver soil and tank sensors feed a frosted controller. Only a dry soil reading and a nonempty tank enable the optical pump. The pump waters the roots, which changes the next soil reading. The dashed line is feedback, not a water pipe.</desc>
+  <desc id="desc">Silver soil and tank sensors feed a frosted controller. Only a dry soil reading and a nonempty tank enable the liquid pump. The pump waters the roots, which changes the next soil reading. The dashed line is feedback, not a water pipe.</desc>
   <defs>
     <clipPath id="stage">
       <rect width="1344" height="490" rx="26" />
@@ -104,7 +104,7 @@
     <text x="48" y="753" text-anchor="start" font-size="21" font-weight="400" letter-spacing="0" fill="#4E5A53">The soil probe hides the edge.</text>
     <text x="511" y="715" text-anchor="start" font-size="28" font-weight="650" letter-spacing="0" fill="#203630">Frosted Glass</text>
     <text x="511" y="753" text-anchor="start" font-size="21" font-weight="400" letter-spacing="0" fill="#4E5A53">The controller softens the edge.</text>
-    <text x="985" y="715" text-anchor="start" font-size="28" font-weight="650" letter-spacing="0" fill="#203630">Optical Glass</text>
+    <text x="985" y="715" text-anchor="start" font-size="28" font-weight="650" letter-spacing="0" fill="#203630">Liquid Glass</text>
     <text x="985" y="753" text-anchor="start" font-size="21" font-weight="400" letter-spacing="0" fill="#4E5A53">The edge bends at the pump rim.</text>
     <path d="M479 690v66m471-66v66" stroke="#c1c9bc" stroke-width="1.5" />
   </g>

@@ -41,12 +41,12 @@ class SurfaceTests(unittest.TestCase):
         x = np.arange(320, dtype=np.float32)[None, :]
         scene = gray(.22 + .42 * np.exp(-((x - 59) / 9) ** 2), (240, 320))
         box = (49, 61, 222, 118)
-        p = dict(PRESETS['optical'], opacity=0, internal_shading=0, rim_luminance=0,
+        p = dict(PRESETS['liquid'], opacity=0, internal_shading=0, rim_luminance=0,
                  specular_intensity=0, microtexture_intensity=0)
-        wide = surface_layers(scene, box, 'optical', p, illuminated_from=0).body
+        wide = surface_layers(scene, box, 'liquid', p, illuminated_from=0).body
         tall = surface_layers(scene.transpose(1, 0, 2), (61, 49, 118, 222),
-                              'optical', p, illuminated_from=90).body
-        flat = surface_layers(scene, box, 'optical', dict(p, refraction_strength=0), illuminated_from=0).body
+                              'liquid', p, illuminated_from=90).body
+        flat = surface_layers(scene, box, 'liquid', dict(p, refraction_strength=0), illuminated_from=0).body
         np.testing.assert_allclose(wide, tall.transpose(1, 0, 2), atol=.003, rtol=0)
         self.assertGreater(np.max(np.abs(wide[:, :24] - flat[:, :24])), .1)
 
@@ -86,10 +86,10 @@ class SurfaceTests(unittest.TestCase):
         first = surface(scene, (9, 36, 99, 84), 'silver', PRESETS['silver'], illuminated_from=0)
         saved = first.copy()
         second = (78, 39, 105, 76)
-        p = PRESETS['optical']
-        clean = surface(scene, second, 'optical', p, illuminated_from=0)
-        dirty = surface(first, second, 'optical', p, illuminated_from=0)
-        combined = surface(scene, second, 'optical', p, illuminated_from=0, canvas=first)
+        p = PRESETS['liquid']
+        clean = surface(scene, second, 'liquid', p, illuminated_from=0)
+        dirty = surface(first, second, 'liquid', p, illuminated_from=0)
+        combined = surface(scene, second, 'liquid', p, illuminated_from=0, canvas=first)
         overlap = np.s_[55:91, 89:102]
         np.testing.assert_allclose(combined[overlap], clean[overlap], rtol=0, atol=1.2e-7)
         self.assertGreater(np.abs(combined[overlap] - dirty[overlap]).mean(), .1)
@@ -99,20 +99,20 @@ class SurfaceTests(unittest.TestCase):
 
     def test_scene_can_contradict_the_preset_at_different_brightness(self):
         x = np.linspace(-1, 1, 301, dtype=np.float32)[None, :]
-        p = dict(PRESETS['optical'], light_direction=180)
+        p = dict(PRESETS['liquid'], light_direction=180)
         for box, exposure in (((80, 85, 141, 72), 1), ((80, 85, 141, 72), .02),
                               ((80, 0, 141, 72), 1), ((0, 0, 301, 241), 1)):
             scene = gray(exposure * (.47 + .40 * x), (241, 301))
-            body = surface_layers(scene, box, 'optical', p).body
-            from_right = surface_layers(scene, box, 'optical', p, illuminated_from=0).body
-            from_left = surface_layers(scene, box, 'optical', p, illuminated_from=180).body
+            body = surface_layers(scene, box, 'liquid', p).body
+            from_right = surface_layers(scene, box, 'liquid', p, illuminated_from=0).body
+            from_left = surface_layers(scene, box, 'liquid', p, illuminated_from=180).body
             np.testing.assert_allclose(body, from_right, rtol=0, atol=2e-6)
             self.assertGreater(np.max(np.abs(body - from_left)), .08)
 
     def test_scene_light_keeps_diagonal_angle_on_wide_tall_and_edge_boxes(self):
         x = np.arange(480, dtype=np.float32)[None, :] - 240
         y = np.arange(320, dtype=np.float32)[:, None] - 160
-        p = dict(PRESETS['optical'], light_direction=217)
+        p = dict(PRESETS['liquid'], light_direction=217)
         cases = (
             (45, (85, 110, 288, 72)),
             (45, (0, 110, 480, 72)),
@@ -123,9 +123,9 @@ class SurfaceTests(unittest.TestCase):
             with self.subTest(angle=angle, box=box):
                 rad = math.radians(angle)
                 scene = gray(.5 + (x * math.cos(rad) + y * math.sin(rad)) / 800, (320, 480))
-                inferred = surface_layers(scene, box, 'optical', p).body
-                expected = surface_layers(scene, box, 'optical', p, illuminated_from=angle).body
-                off_axis = surface_layers(scene, box, 'optical', p, illuminated_from=angle - 30).body
+                inferred = surface_layers(scene, box, 'liquid', p).body
+                expected = surface_layers(scene, box, 'liquid', p, illuminated_from=angle).body
+                off_axis = surface_layers(scene, box, 'liquid', p, illuminated_from=angle - 30).body
                 np.testing.assert_allclose(inferred, expected, rtol=0, atol=3e-6)
                 self.assertGreater(np.max(np.abs(inferred - off_axis)), .02)
         # A one-pixel edge strip contracts rx to zero without failing or skewing y.
@@ -134,15 +134,15 @@ class SurfaceTests(unittest.TestCase):
 
     def test_black_flat_symmetric_and_weak_light_fall_back(self):
         x = np.linspace(-1, 1, 301, dtype=np.float32)[None, :]
-        p = dict(PRESETS['optical'], light_direction=217)
+        p = dict(PRESETS['liquid'], light_direction=217)
         for box, field in (((80, 85, 141, 72), 0), ((80, 85, 141, 72), .42),
                            ((80, 85, 141, 72), .24 + .68 * x ** 2),
                            ((80, 85, 141, 72), .47 + .003 * x),
                            ((80, 0, 141, 72), .47 + .003 * x)):
             with self.subTest(box=box, maximum=np.max(field)):
                 scene = gray(field, (241, 301))
-                inferred = surface_layers(scene, box, 'optical', p)
-                fallback = surface_layers(scene, box, 'optical', p, illuminated_from=217)
+                inferred = surface_layers(scene, box, 'liquid', p)
+                fallback = surface_layers(scene, box, 'liquid', p, illuminated_from=217)
                 np.testing.assert_array_equal(inferred.body, fallback.body)
                 np.testing.assert_array_equal(inferred.shadow_alpha, fallback.shadow_alpha)
 
@@ -150,11 +150,11 @@ class SurfaceTests(unittest.TestCase):
         x = np.linspace(-1, 1, 301, dtype=np.float32)[None, :]
         scene = gray(.47 - .40 * x, (241, 301))
         box = (80, 85, 141, 72)
-        p = dict(PRESETS['optical'], light_direction=90)
-        explicit = surface_layers(scene, box, 'optical', p, illuminated_from=0)
-        expected = surface_layers(scene, box, 'optical', p, illuminated_from=360)
-        inferred = surface_layers(scene, box, 'optical', p)
-        fallback = surface_layers(scene, box, 'optical', p, illuminated_from=90)
+        p = dict(PRESETS['liquid'], light_direction=90)
+        explicit = surface_layers(scene, box, 'liquid', p, illuminated_from=0)
+        expected = surface_layers(scene, box, 'liquid', p, illuminated_from=360)
+        inferred = surface_layers(scene, box, 'liquid', p)
+        fallback = surface_layers(scene, box, 'liquid', p, illuminated_from=90)
         np.testing.assert_allclose(explicit.body, expected.body, rtol=0, atol=2e-6)
         self.assertGreater(np.max(np.abs(explicit.body - inferred.body)), .08)
         self.assertGreater(np.max(np.abs(explicit.body - fallback.body)), .08)
@@ -163,24 +163,24 @@ class SurfaceTests(unittest.TestCase):
         x = np.arange(590, dtype=np.float32)[None, :]
         scene = gray(.28 + .53 * (.5 + .5 * np.sin(x / 38)), (190, 590))
         box = (127, 0, 331, 190)
-        p = PRESETS['optical']
-        layers = surface_layers(scene, box, 'optical', p, illuminated_from=38)
+        p = PRESETS['liquid']
+        layers = surface_layers(scene, box, 'liquid', p, illuminated_from=38)
         self.assertEqual(layers.shadow_origin[1], 0)
         self.assertEqual(layers.shadow_alpha.shape[0], scene.shape[0])
         self.assertLess(layers.shadow_alpha[:, [0, -1]].max(), .5 / 255)
-        clipped = surface(scene, box, 'optical', p, illuminated_from=38)
+        clipped = surface(scene, box, 'liquid', p, illuminated_from=38)
         # The y-invariant scene is unchanged by edge replication. Moving its
         # top/bottom boundaries must not change the card or the surviving cast.
         expanded = np.pad(scene, ((72, 72), (0, 0), (0, 0)), mode='edge')
-        moved = surface(expanded, (127, 72, 331, 190), 'optical', p, illuminated_from=38)
+        moved = surface(expanded, (127, 72, 331, 190), 'liquid', p, illuminated_from=38)
         np.testing.assert_allclose(clipped, moved[72:-72], rtol=0, atol=3e-6)
 
     def test_wrong_glow_diagnostic_lights_the_scene_outside_the_body(self):
         scene = gray(.28, (133, 193))
         box = (49, 31, 89, 70)
-        p = PRESETS['optical']
-        good = surface(scene, box, 'optical', p, illuminated_from=180)
-        wrong = surface(scene, box, 'optical', p, illuminated_from=180, failure='glow')
+        p = PRESETS['liquid']
+        good = surface(scene, box, 'liquid', p, illuminated_from=180)
+        wrong = surface(scene, box, 'liquid', p, illuminated_from=180, failure='glow')
         self.assertLess(good[65, 142, 1], scene[65, 142, 1])
         self.assertGreater(wrong[65, 142, 1] - scene[65, 142, 1], .1)
 

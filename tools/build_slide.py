@@ -276,10 +276,10 @@ def make_slide(backdrop, presets, *, tray_seconds=TRAY):
     text_frame(silver, padding=(24, 12), radius=radius)
     paragraph(silver.paragraphs[0], time_summary, size=MAIN, bold=True)
 
-    optical, radius = pane(slide, scene, presets, 'Relative change', (634, 222, 270, 120), 'optical')
-    text_frame(optical, padding=(24, 14), radius=radius)
-    paragraph(optical.paragraphs[0], percent, size=TITLE, bold=True)
-    paragraph(optical.add_paragraph(), percent_summary)
+    liquid, radius = pane(slide, scene, presets, 'Relative change', (634, 222, 270, 120), 'liquid')
+    text_frame(liquid, padding=(24, 14), radius=radius)
+    paragraph(liquid.paragraphs[0], percent, size=TITLE, bold=True)
+    paragraph(liquid.add_paragraph(), percent_summary)
 
     label(slide, 'Interpretation heading', (56, 351, 848, 24), 'INTERPRETATION',
           bold=True, ink=MUTED)

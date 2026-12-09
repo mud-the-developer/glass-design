@@ -24,7 +24,7 @@ NODES = {
     'Soil probe': ('silver', (332, 142, 168, 78), 'Reads moisture'),
     'Tank float': ('silver', (60, 304, 170, 86), 'Reads water level'),
     'Controller': ('frosted', (322, 304, 188, 86), 'Tests both signals'),
-    'Pump': ('optical', (660, 304, 168, 86), 'Delivers water'),
+    'Pump': ('liquid', (660, 304, 168, 86), 'Delivers water'),
     'Root zone': (None, (660, 142, 168, 78), 'Receives water'),
 }
 ROUTES = (

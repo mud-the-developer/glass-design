@@ -18,8 +18,8 @@ INK = '#222A2C'
 MUTED = '#4D5859'
 HAIRLINE = '#CDD2CD'
 WHITE = '#FCFEFF'
-MODES = ('silver', 'frosted', 'optical')
-TITLES = ('Silver Glass', 'Frosted Glass', 'Optical Glass')
+MODES = ('silver', 'frosted', 'liquid')
+TITLES = ('Silver Glass', 'Frosted Glass', 'Liquid Glass')
 ATLAS_BOX = (63, 19, 82, 82)
 CAST_COLOR = '#182934'
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
@@ -223,7 +223,7 @@ def backdrop_fields(scene, box, mode, p, d, nx, ny, u, v, lx, ly, rim_size):
 
     x, y, right, bottom = x0, y0, x0 + w, y0 + h
     light = fill = None
-    if mode == 'optical':
+    if mode == 'liquid':
         cx, cy = box_center(box)
         height, width = scene.shape[:2]
         kx = min(max(cx + lx * .73 * w, 0), width - 1)
@@ -233,7 +233,7 @@ def backdrop_fields(scene, box, mode, p, d, nx, ny, u, v, lx, ly, rim_size):
         x, y = min(x, math.floor(min(kx, fx))), min(y, math.floor(min(ky, fy)))
         right, bottom = max(right, math.ceil(max(kx, fx)) + 1), max(bottom, math.ceil(max(ky, fy)) + 1)
     ambient = blur_region(scene, (x, y, right, bottom), .27 * short)
-    if mode == 'optical':
+    if mode == 'liquid':
         light, fill = sample(ambient, kx - x, ky - y), sample(ambient, fx - x, fy - y)
     ambient = ambient[y0 - y:y0 - y + h, x0 - x:x0 - x + w]
     # Diffusion sets the local scene detail, transmission mixes that detail
@@ -277,7 +277,7 @@ def _surface_layers(scene, box, mode, p, radius, illuminated_from, failure):
         spread, offset, strength = 2.6 + softness, 0, .67 * .87
     else:
         spread, offset = max(.65, softness), .29 * softness
-        strength = shade * (.10 if mode == 'optical' else .16)
+        strength = shade * (.10 if mode == 'liquid' else .16)
     padding = (math.ceil(offset + spread * math.sqrt(2 * math.log(strength / SHADOW_CUTOFF)))
                if strength > SHADOW_CUTOFF else 0)
     bounds = padded_bounds(scene, box, padding)
@@ -558,12 +558,12 @@ def atlas(presets, environments):
     return plate.image
 
 
-def optical_face(backdrop, tiles, p, direction):
+def liquid_face(backdrop, tiles, p, direction):
     """Return the actual pre-ink backing and the stencils used to paint it."""
     rendered = backdrop.copy()
     stencils = []
     for name, box in tiles:
-        layers = surface_layers(backdrop, box, 'optical', p, illuminated_from=direction)
+        layers = surface_layers(backdrop, box, 'liquid', p, illuminated_from=direction)
         _paint(rendered, box, layers, CAST_COLOR)
         stencils.append(glyph_stencil(box, name))
     face = to_image(rendered)
@@ -613,11 +613,11 @@ def reference_scenes(directory):
         yield label, direction, tiles, backdrop, original, frame.getchannel('A')
 
 
-def optical_comparison(p, reference_dir=None):
+def liquid_comparison(p, reference_dir=None):
     local = reference_dir is not None
     subtitle = ('Three reconstructed scenes with independent tiles and glyphs.' if local else
                 'One change in light. The face samples it; the glyph stays sharp.')
-    plate = Plate((576, 553), 'Optical Glass at native size', subtitle)
+    plate = Plate((576, 553), 'Liquid Glass at native size', subtitle)
     plate.text(18, 82, 'Supplied original' if local else 'Unoccupied scene')
     plate.text(298, 82, 'Rendered study' if local else 'Same scene through glass')
     scenes = reference_scenes(reference_dir) if local else authored_scenes()
@@ -626,7 +626,7 @@ def optical_comparison(p, reference_dir=None):
         lx, ly = light_vector(direction)
         plate.text(18, y, f'{i+1:02d}  {label}', dim=True)
         plate.text(298, y, f"Light from {'upper' if ly < 0 else 'lower'} {'left' if lx < 0 else 'right'}", dim=True)
-        result, stencils = optical_face(backdrop, tiles, p, direction)
+        result, stencils = liquid_face(backdrop, tiles, p, direction)
         for mask, box in stencils:
             result.paste(WHITE, box, mask)
         plate.paste(left, 18, y + 17, frame_mask)
@@ -642,9 +642,9 @@ def material_errors(presets, environments):
     errors = (
         ('silver', environments[0], 'slab', 'Silver Glass', ('Heavy bevel', 'Smooth the body;', 'use thin, shaped rims.')),
         ('frosted', environments[2], 'alpha', 'Frosted Glass', ('Alpha only', 'Diffuse the line; keep', 'broad color visible.')),
-        ('optical', environments[2], 'flat', 'Optical Glass', ('Flat + even rim', 'Bend the scene line;', 'vary the rim light.')),
-        ('optical', environments[1], 'glow', 'Light from upper left', ('Opposite glow', 'Light the facing rim;', 'keep falloff tight.')),
-        ('optical', environments[1], 'weak', 'Small graphic at 32 px', ('Detail vanishes', 'Keep the glyph strong.', 'Check at native size.')),
+        ('liquid', environments[2], 'flat', 'Liquid Glass', ('Flat + even rim', 'Bend the scene line;', 'vary the rim light.')),
+        ('liquid', environments[1], 'glow', 'Light from upper left', ('Opposite glow', 'Light the facing rim;', 'keep falloff tight.')),
+        ('liquid', environments[1], 'weak', 'Small graphic at 32 px', ('Detail vanishes', 'Keep the glyph strong.', 'Check at native size.')),
     )
     for i, (mode, environment, failure, label, notes) in enumerate(errors):
         y = 105 + i * 158
@@ -669,18 +669,18 @@ def main():
     args = parser.parse_args()
     presets = json.loads((ROOT / 'references' / 'presets.json').read_text(encoding='utf-8'))['modes']
     if args.reference_dir is not None:
-        name = 'optical-reference-comparison'
+        name = 'liquid-reference-comparison'
         if (args.reference_dir.resolve().is_relative_to(ROOT) or
                 (args.output_dir / f'{name}.png').resolve().is_relative_to(ROOT)):
             parser.error('keep local targets and their comparison outside the skill checkout')
         try:
-            plates = ((name, optical_comparison(presets['optical'], args.reference_dir)),)
+            plates = ((name, liquid_comparison(presets['liquid'], args.reference_dir)),)
         except (OSError, ValueError) as error:
             parser.error(str(error))
     else:
         environments = tuple(calibration_scene(kind) for kind in ('light', 'dark', 'colored'))
         plates = (('material-atlas', atlas(presets, environments)),
-                  ('optical-scenes', optical_comparison(presets['optical'])),
+                  ('liquid-scenes', liquid_comparison(presets['liquid'])),
                   ('material-errors', material_errors(presets, environments)))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for filename, image in plates:
