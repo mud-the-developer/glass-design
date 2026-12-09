@@ -1,4 +1,4 @@
-# Surface Design
+# Matter Design
 
 One portable design skill for material-inspired surfaces. Layout and information come first; each surface then gets the finish its role needs. It currently ships plain surfaces and three glass materials: **Silver** holds technical labels steady on paper; **Frosted** diffuses the scene behind a working interface; **Optical** bends the scene through a shaped surface. This repository was previously named `glass-design`.
 
@@ -17,15 +17,15 @@ In the [greenhouse diagram](examples/greenhouse.svg), the soil must be dry **and
 
 ## Install as a skill
 
-Use the `surface-design/` folder with `SKILL.md` at its root. If your host takes skill archives, include `references/`, `examples/`, `assets/` and `tools/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
+Use the `matter-design/` folder with `SKILL.md` at its root. If your host takes skill archives, include `references/`, `examples/`, `assets/` and `tools/`. For an unpublished revision, install from the local checkout or its archive: a remote clone only contains published commits.
 
 For agents that discover project-local skills under `.agents/skills`, run this from the **target project's root**:
 
 ```sh
 mkdir -p .agents/skills
-git clone https://github.com/mud-the-developer/surface-design.git .agents/skills/surface-design
+git clone https://github.com/mud-the-developer/matter-design.git .agents/skills/matter-design
 ```
 
-For another host, place the same checkout in its documented skill directory, under the name `surface-design`. Reload skill discovery and check that the resolved `SKILL.md` is the one you just cloned. This skill replaces `glass-design`; do not load both, since they answer the same requests. If the host already loads either skill, test in a separate project or profile; do not overwrite a managed installation.
+For another host, place the same checkout in its documented skill directory, under the name `matter-design`. Reload skill discovery and check that the resolved `SKILL.md` is the one you just cloned. This skill replaces `glass-design`; do not load both, since they answer the same requests. If the host already loads either skill, test in a separate project or profile; do not overwrite a managed installation.
 
 Example requests: “Make this measurement diagram readable at print size.” “Give the dashboard a diffusing panel and an opaque fallback.” “Match the refraction in this icon on the actual hero background.”

@@ -1,9 +1,9 @@
 ---
-name: surface-design
+name: matter-design
 description: Design scientific figures, slides, interfaces and hero artwork with material-inspired surfaces. Choose plain surfaces, Silver Glass, Frosted Glass or Optical Glass by the job each surface does. Not for prose or code-only changes.
 ---
 
-# Surface Design
+# Matter Design
 
 Follow the requested style, language and output format. Reuse approved project choices unless the request overrides them. Preserve interface actions, labels and states; in figures, preserve values, units, groups, arrow directions and reading order. Use visual references for appearance, not as evidence for a claim or permission to copy a logo.
 
