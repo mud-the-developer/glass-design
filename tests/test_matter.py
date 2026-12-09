@@ -19,11 +19,14 @@ def parse(svg):
 
 
 def content(root):
-    """The scene with every material surface and definition removed: what must not change between families."""
+    """The scene with every material surface, definition and background removed: what must not change between families."""
     root = ET.fromstring(ET.tostring(root))
+    for key in ('data-background', 'data-theme'):
+        root.attrib.pop(key, None)
     for parent in list(root.iter()):
         for child in list(parent):
-            if child.tag == SVG + 'defs' or 'data-material' in child.attrib or child.get('id', '').startswith('surface-'):
+            if (child.tag == SVG + 'defs' or 'data-material' in child.attrib or 'data-background' in child.attrib
+                    or child.get('id', '').startswith('surface-')):
                 parent.remove(child)
     return ET.tostring(root, encoding='unicode')
 
@@ -59,7 +62,7 @@ class SvgTests(unittest.TestCase):
         cls.renders = {stem: parse(svg) for stem, svg in m.render_all().items()}
 
     def test_every_render_is_well_formed_with_unique_resolved_ids(self):
-        self.assertEqual(len(self.renders), 7)
+        self.assertEqual(len(self.renders), 11)
         for stem, root in self.renders.items():
             with self.subTest(stem):
                 ids = [el.get('id') for el in root.iter() if el.get('id')]
@@ -211,14 +214,36 @@ class SvgTests(unittest.TestCase):
         root = self.renders['architecture-matte']
         nodes = {el.get('id'): tuple(map(float, el.get('data-box').split())) for el in root.iter() if el.get('id', '').startswith('node-')}
         for el in root.iter():
-            if el.get('id') in nodes:  # node labels stay 12 units inside their own box
-                x, y, w, h = nodes[el.get('id')]
+            if el.get('id') in nodes:  # node labels sit beside the object, never on it or on a neighbour
                 for box in text_boxes(el, load):
-                    self.assertTrue(x + 12 <= box[1] and box[3] <= x + w - 12 and y <= box[2] and box[4] <= y + h, box)
+                    for x, y, w, h in nodes.values():
+                        self.assertFalse(overlap(box, (None, x, y, x + w, y + h)), box)
         loose = [b for b in text_boxes(root, load) if b[0] in ('30 Hz', 'features', 'detections', 'commands', 'logs', 'weights')]
         for box in loose:  # edge labels stay off every node
             for x, y, w, h in nodes.values():
                 self.assertFalse(overlap(box, (None, x, y, x + w, y + h)), box)
+
+    def test_background_mode_theme_and_intensity_change_nothing_but_the_atmosphere(self):
+        base = content(self.renders['board-haze'])
+        for mode in ('silk', 'studio'):
+            self.assertEqual(content(self.renders[f'board-{mode}']), base)
+        self.assertEqual(content(parse(m.board('haze', intensity=0.3))), base)
+        self.assertNotEqual(m.board('haze', intensity=0.3), m.board('haze'))
+        self.assertEqual(m.board('haze', intensity=9), m.board('haze'))  # clamped to 1
+        with self.assertRaises(ValueError):
+            m.board('grain')
+        for stem, root in self.renders.items():
+            grounds = [el for el in root.iter() if el.tag == SVG + 'g' and 'data-background' in el.attrib]
+            with self.subTest(stem):
+                self.assertEqual(len(grounds), 1)
+                # Atmosphere is gradients only: no noise, no filter, and only fills that resolve.
+                self.assertFalse([el for el in grounds[0].iter() if el.tag != SVG + 'g' and (el.tag != SVG + 'rect' or el.get('filter'))])
+                self.assertLessEqual(len({el.get('font-size') for el in root.iter(SVG + 'text')}), 3)
+        # The canvas theme moves canvas ink; material faces stay light, so ink on a surface does not move.
+        dark, light = self.renders['board-haze-dark'], self.renders['board-haze']
+        self.assertEqual(dark.get('data-theme'), 'dark')
+        self.assertEqual({el.get('fill') for el in dark.iter(SVG + 'text')}, {m.DARK['ink'], m.DARK['muted']})
+        self.assertEqual({el.get('fill') for el in light.iter(SVG + 'text')}, {m.LIGHT['ink'], m.LIGHT['muted']})
 
 
 def slug(heading):
@@ -248,7 +273,7 @@ class DocTests(unittest.TestCase):
         self.assertRegex(skill, r'(?m)^name: matter-design$')
         for preset in PRESETS:
             self.assertIn(preset.replace('-', ' ').title(), skill)
-        for name in ('matte', 'polished', 'glassy', 'composition', 'palettes', 'validation'):
+        for name in ('matte', 'polished', 'glassy', 'backgrounds', 'composition', 'palettes', 'validation'):
             self.assertIn(f'(references/{name}.md)', skill)
             self.assertTrue((ROOT / 'references' / f'{name}.md').exists())
 
@@ -296,7 +321,7 @@ class DocTests(unittest.TestCase):
             self.assertIn(key, data, path)
 
     def test_neutral_palette_tokens_match_across_code_css_and_docs(self):
-        tokens = ('#E3E6EA', '#FFFFFF', '#F7F8FA', '#C3C8CF', '#707780', '#454A52', '#17191C')
+        tokens = ('#F6F7F8', '#E8EBEF', '#D1D5DB', '#FFFFFF', '#F3F4F6', '#C3C8CF', '#707780', '#454A52', '#17191C')
         code = (ROOT / 'tools' / 'matter_svg.py').read_text(encoding='utf-8').upper()
         css = (ROOT / 'assets' / 'matter.css').read_text(encoding='utf-8').upper()
         docs = (ROOT / 'references' / 'palettes.md').read_text(encoding='utf-8').upper()

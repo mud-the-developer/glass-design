@@ -18,7 +18,7 @@ For a keyboard check of the **original** slide in Impress with the Orca screen r
 
 ## The slide and the figure are separate surfaces
 
-Use the [authored mint backdrop](../examples/light-slide-backdrop.png) for a light slide; set the slide's own solid fill to `#E1E6E9` so it stays light if the image is omitted. The texture should read as a slight change of light, not a pattern. In the recipe, two broad, warped folds fade across the field. The mint shadow changes red and blue more than green; a narrow soft return of light softens each fold. A small seeded dither suppresses visible bands. No source photograph or meeting-deck artwork is needed.
+The [authored mint backdrop](../examples/light-slide-backdrop.png) with its dither is the asset of this one example deck, not the general background recipe; for the default canvas see [backgrounds](backgrounds.md). Set the slide's own solid fill to `#E1E6E9` so it stays light if the image is omitted. The texture should read as a slight change of light, not a pattern. In the recipe, two broad, warped folds fade across the field. The mint shadow changes red and blue more than green; a narrow soft return of light softens each fold. A small seeded dither suppresses visible bands. No source photograph or meeting-deck artwork is needed.
 
 Judge the assembled slide, not the empty texture. If the field draws attention before the numbers, reduce its strength. A 99th-percentile color distance of about seven CIE76 units from the base is a useful reference for this particular pale field, not a requirement for every slide. Keep a chart or photograph on its own background. A diagram illustrating glass can still use a single traceable light/dark boundary inside its frame.
 

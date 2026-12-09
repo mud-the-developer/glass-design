@@ -8,21 +8,22 @@ One portable design skill. Layout and information come first; each surface then 
 
 ## Same content, three families
 
-Each scene keeps its content, layout, palette and type and changes only the materials. The content is illustrative.
+Each family scene keeps its content, layout, palette and type and changes only the materials. The board keeps everything and changes only the background. The content is illustrative.
 
 | Scene | Renders | Source |
 |---|---|---|
 | Scientific architecture diagram | [matte, polished, glassy](examples/matter/architecture.png) | `tools/matter_svg.py`, editable SVG per family in `examples/matter/` |
 | Technology slide | [matte, polished, glassy](examples/matter/slide.png) | same |
 | App interface | [matte, polished, glassy](examples/matter/app.png) | [one HTML page](examples/matter/app.html) with `?family=matte`, `polished` or `glassy`, styled by [matter.css](assets/matter.css) |
+| One board, four backgrounds | [Diffuse Haze, Silk Gradient, Clean Studio, Haze dark](examples/matter/board.png) | `tools/matter_svg.py`, `board-haze.svg`, `board-silk.svg`, `board-studio.svg`, `board-haze-dark.svg` |
 
 How they were checked, and what was measured: [validation](references/validation.md).
 
 ## Read, then build
 
-- Start with [the skill](SKILL.md). It loads a family file only when you draw that family: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md); plus [composition](references/composition.md) and [palettes](references/palettes.md).
-- **SVG:** `python3 tools/matter_svg.py --output-dir /tmp/matter --png` rebuilds the atlas and scenes (standard library; `--png` needs `rsvg-convert`). Import `surface`, `Shape` and `Doc` to draw your own.
-- **HTML:** link [matter.css](assets/matter.css) and add `class="m m-matte-ceramic"` (or any preset) to a container.
+- Start with [the skill](SKILL.md). It loads a family file only when you draw that family: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md); plus [composition](references/composition.md), [backgrounds](references/backgrounds.md) and [palettes](references/palettes.md).
+- **SVG:** `python3 tools/matter_svg.py --output-dir /tmp/matter --png` rebuilds the atlas and scenes (standard library; `--png` needs `rsvg-convert`). `--background haze|silk|studio` overrides the background of the atlas, architecture and slide scenes (each board is named after its mode); `--intensity 0..1` applies to every scene. Import `surface`, `plate`, `slabs`, `stack`, `Shape` and `Doc` to draw your own.
+- **HTML:** link [matter.css](assets/matter.css) and add `class="m m-matte-ceramic"` (or any preset) to a container. Set `data-background="haze|silk|studio"`, optionally `data-theme="dark"` and `--m-intensity`, on the canvas element.
 
 ### Glass studies from the original skill
 

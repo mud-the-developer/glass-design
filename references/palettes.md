@@ -4,21 +4,23 @@ Color is decided apart from material. A project palette or brand color always wi
 
 ## Neutral base
 
-Prefer a solid matte canvas. Preserve pure white for publication or print when required. Shadows, highlights and transparency change the color beside a mark: check the export, not just this table.
+The canvas is a background mode with its own construction, intensity and dark theme: [backgrounds](backgrounds.md). Material faces stay light in both themes, so ink on a surface is always Primary Ink; only text, connectors and plates that sit directly on the canvas take the dark values. Shadows, highlights and transparency change the color beside a mark: check the export, not just this table.
 
-| Token | Value | Use |
-|---|---|---|
-| Canvas | `#E3E6EA` | Subordinate matte ground |
-| Primary Surface | `#FFFFFF` | Chart, text plate, foremost face |
-| Secondary Surface | `#F7F8FA` | Quiet group or inset |
-| Material Depth | `#C3C8CF` | Contact tone and nonfunctional separators |
-| Structural Edge | `#707780` | Functional silhouette, not a glint |
-| Secondary Ink | `#454A52` | Units, descriptions, secondary labels |
-| Primary Ink | `#17191C` | Headings, values, primary labels |
+| Token | Light | Dark canvas | Use |
+|---|---|---|---|
+| Atmospheric Highlight | `#F6F7F8` | `#30353C` | Light fields; the Clean Studio canvas in light |
+| Atmospheric Base | `#E8EBEF` | `#1D2024` | Base tone of the canvas; Clean Studio in dark |
+| Atmospheric Depth | `#D1D5DB` | `#111316` | Shade fields |
+| Primary Surface | `#FFFFFF` | unchanged | Chart, text plate, foremost face |
+| Secondary Surface | `#F3F4F6` | `#2A2E34` | Parent, quiet group or inset |
+| Material Depth | `#C3C8CF` | `#4A515A` | Parent hairline, contact tone, nonfunctional separators |
+| Structural Edge | `#707780` | unchanged | Functional silhouette, not a glint |
+| Secondary Ink | `#454A52` | `#B9BFC7` | Units, descriptions, secondary labels |
+| Primary Ink | `#17191C` | `#F3F4F6` | Headings, values, primary labels |
 
 **Contrast modes.** Balanced is the default. Separate information contrast from material contrast: modes tune connector weight, Flat/chart structural frames, subtle parent hairlines and material contact-shadow crispness — never wrap every sculpted surface in a uniform thick dark outline. Soft uses lighter structural hairlines for expressive compositions; Sharp strengthens connectors, Flat technical frames and material contact shadows for diagrams and dense interfaces. Never soften essential ink. Control roughness, light direction/intensity, canvas luminance, structural edge and information contrast separately. A change of mode does not change the material, geometry, type size or data.
 
-Matte: diffuse lighting, tactile volume and controlled contact shadows without hard dark wireframes. Polished: coherent bright/dark specular reflections and machined bevels, with ink on a nonreflective plate rather than stacked decorative borders. Glassy: optical depth, controlled transmission, darker lateral rims and crisp upper/lower highlights; keep a fine functional edge separate from the optical rim and put a stable plate under labels on changing backgrounds.
+Matte: diffuse lighting, tactile volume and controlled contact shadows without hard dark wireframes. Polished: one calm painted studio reflection, labels beside the object, no stacked borders or bevel bands. Glassy: optical depth, controlled transmission, darker lateral rims and crisp upper/lower highlights; keep a fine functional edge separate from the optical rim and put a stable plate under labels on changing backgrounds.
 
 ## Accents
 

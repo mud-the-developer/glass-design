@@ -11,8 +11,6 @@
   html, body { height: 100%; margin: 0; }
   body {
     font: 16px/1.35 Inter, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-    color: var(--m-ink);
-    background: var(--m-canvas);
     display: grid;
     grid-template-columns: 232px 1fr;
     gap: 24px;
@@ -24,11 +22,12 @@
   h1, h2, p { margin: 0; }
   h1 { font-size: 28px; font-weight: 700; }
   h2 { font-size: 16px; font-weight: 600; }
-  .muted { color: var(--m-muted); }
+  .muted { color: var(--m-canvas-muted); }
+  .m .muted { color: var(--m-muted); }
   .big { font-size: 28px; font-weight: 700; }
 
-  /* Subdued parent navigation container: quiet matte surface, subtle hairline. */
-  nav { background: var(--m-subdued); border: 1px solid var(--m-hair); border-radius: 22px; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; }
+  /* Parent navigation container: a quiet stable plate with a hairline; it follows the canvas theme. */
+  nav { background: var(--m-parent); border: 1px solid var(--m-parent-hair); border-radius: 22px; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; }
   nav .brand { font-size: 28px; font-weight: 700; padding: 0 12px 14px; }
   nav a { display: flex; align-items: center; gap: 12px; padding: 12px; color: inherit; text-decoration: none; --m-r: 14px; }
   nav a[aria-current] { font-weight: 600; }
@@ -36,7 +35,9 @@
 
   main { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto auto 1fr; gap: 20px; }
   header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 16px; padding: 6px 4px 0; }
-  .kpi { padding: 18px 22px; --m-r: 20px; }
+  /* Figures sit on the canvas beside a small material object, not inside a card. */
+  .kpi { display: flex; align-items: center; gap: 14px; padding: 6px 4px; }
+  .kpi .tile { width: 52px; height: 52px; flex: none; display: grid; place-items: center; --m-r: 15px; --m-d: 6px; }
   .chart { grid-column: 1 / 3; grid-row: 3 / 5; padding: 18px 22px 14px; --m-r: 20px; display: flex; flex-direction: column; gap: 8px; }
   .chart svg { width: 100%; height: auto; font: 16px Inter, "Noto Sans", Arial, sans-serif; }
   .system { padding: 18px 22px; --m-r: 20px; display: flex; flex-direction: column; gap: 16px; }
@@ -54,7 +55,7 @@
 
   .actions { display: flex; gap: 12px; }
   button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: pointer; min-height: 48px; padding: 0; flex: 1; --m-r: 14px; display: grid; }
-  button:not(.m-mirror-chrome) { outline: 1px solid var(--m-edge); }
+  button { outline: 1px solid var(--m-edge); }
   button > span { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px; padding: 0 14px; border-radius: 9px; }
   button.icon-only { flex: none; width: 48px; }
   button.icon-only > span { padding: 0; }
@@ -90,9 +91,9 @@
 <main>
   <header><h1>Overview</h1><p class="muted">Line 3 · last 60 minutes · illustrative data</p></header>
 
-  <section class="kpi" data-role="dominant" aria-label="Input rate"><p class="muted">Input rate</p><p class="big">30 Hz</p></section>
-  <section class="kpi" data-role="dominant" aria-label="Latency"><p class="muted">Latency per frame</p><p class="big">8 ms</p></section>
-  <section class="kpi" data-role="dominant" aria-label="Devices online"><p class="muted">Devices online</p><p class="big">12 of 14</p></section>
+  <section class="kpi" aria-label="Input rate"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5-7 5 0t5 0 5 0 5 0"/></svg></span><div><p class="big">30 Hz</p><p class="muted">Input rate</p></div></section>
+  <section class="kpi" aria-label="Latency"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2.5"/></svg></span><div><p class="big">8 ms</p><p class="muted">Latency per frame</p></div></section>
+  <section class="kpi" aria-label="Devices online"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><div><p class="big">12 of 14</p><p class="muted">Devices online</p></div></section>
 
   <!-- Quantitative marks stay on a flat field in every family. -->
   <section class="chart m m-flat" aria-labelledby="chart-title">
@@ -118,8 +119,8 @@
         <span class="switch"><input id="log" type="checkbox" role="switch" aria-describedby="log-state"><span class="track"></span><span class="thumb" data-role="complement"></span></span></span></div>
     <div class="row"><label for="batch">Batch size</label><input type="range" id="batch" min="1" max="16" value="4"><output for="batch">4</output></div>
     <div class="actions">
-      <button type="button" data-role="complement"><span class="m-plate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Deploy</span></button>
-      <button type="button" class="icon-only" data-role="complement" aria-label="Tune"><span class="m-plate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span></button>
+      <button type="button" data-role="dominant"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Deploy</span></button>
+      <button type="button" class="icon-only" data-role="dominant" aria-label="Tune"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span></button>
     </div>
   </section>
 
@@ -135,6 +136,7 @@
 
 <script>
   // Role to material, per family. The DOM, copy, values and layout are the same in all three.
+  // A mirror cannot carry type, so buttons take the dominant material and chrome stays on the switch thumbs.
   const families = {
     matte: { dominant: 'matte-ceramic', complement: 'soft-clay' },
     polished: { dominant: 'glossy-enamel', complement: 'mirror-chrome' },
@@ -143,7 +145,13 @@
   const params = new URLSearchParams(location.search);
   const family = Object.hasOwn(families, params.get('family')) ? families[params.get('family')] : families.matte;
   const contrast = params.get('contrast');
-  document.documentElement.dataset.contrast = ['soft', 'balanced', 'sharp'].includes(contrast) ? contrast : 'sharp';
+  const root = document.documentElement;
+  root.dataset.contrast = ['soft', 'balanced', 'sharp'].includes(contrast) ? contrast : 'sharp';
+  // Background mode, theme and atmosphere strength are independent of family and contrast.
+  root.dataset.background = ['haze', 'silk', 'studio'].includes(params.get('background')) ? params.get('background') : 'haze';
+  if (params.get('theme') === 'dark') root.dataset.theme = 'dark';
+  const intensity = parseFloat(params.get('intensity'));
+  if (intensity >= 0 && intensity <= 1) root.style.setProperty('--m-intensity', intensity);
   for (const el of document.querySelectorAll('[data-role]')) el.classList.add('m', 'm-' + family[el.dataset.role]);
   const batch = document.querySelector('#batch');
   batch.oninput = () => { document.querySelector('output[for="batch"]').value = batch.value; };
