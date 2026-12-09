@@ -38,7 +38,7 @@ Working example: [measurement diagram](../examples/blocks.svg). In grayscale, gr
 
 - Frosted and Liquid Glass need detail **under that face**: a change of light, a colored neighbor, a trace. Over a blank page they are a white box; use Silver Glass or Matte Ceramic there.
 - Sample the **clean** scene: canvas, opaque parents, backdrop shapes. Never a finished neighbor or its text.
-- One soft change of light behind several blocks is enough for a diagram. If the reader notices the scenery before the arrows, lower its contrast.
+- Place purposeful local features (circuit traces, pads, accent controls) under transmitting faces rather than slashing a global diagonal wave across the canvas. If the reader notices the scenery before the arrows, lower its contrast.
 - Text, icons, state and focus rings sit above the effect and are never blurred or displaced.
 - Emphasize key text with type or a quiet boundary, not refraction. Keep rules and neighboring text clear of a rim. Frame a claim and its limit together so no rim falls between them.
 

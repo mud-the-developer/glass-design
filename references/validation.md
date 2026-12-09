@@ -30,8 +30,8 @@ Three scenes hold content, layout, palette, type and geometry fixed and change o
 | Scene | Renderer | Matte | Polished | Glassy |
 |---|---|---|---|---|
 | [Architecture diagram](../examples/matter/architecture.png) | SVG | Matte Ceramic, focal Soft Clay | Glossy Enamel, focal Mirror Chrome | Silver Glass, focal Frosted Glass |
-| [Technology slide](../examples/matter/slide.png) | SVG | Matte Ceramic, object Satin Metal | Glossy Enamel, object Liquid Chrome | Frosted Glass, object Liquid Glass |
-| [App interface](../examples/matter/app.png) | HTML and CSS | Matte Ceramic, controls Soft Clay | Glossy Enamel, controls Mirror Chrome | Frosted Glass, controls Liquid Glass |
+| [Technology slide](../examples/matter/slide.png) | SVG | Matte Ceramic, object Satin Metal | Glossy Enamel, object Liquid Chrome | Silver Glass, object Liquid Glass |
+| [App interface](../examples/matter/app.png) | HTML and CSS | Matte Ceramic, controls Soft Clay | Glossy Enamel, controls Mirror Chrome | Silver Glass, controls Frosted Glass |
 
 Rebuild and test:
 
@@ -54,19 +54,21 @@ Recorded when the skill became Matter Design. Renderers: librsvg 2 (`rsvg-conver
 - Each variant uses exactly its two assigned materials, both from its own family.
 - No text, connector or arrowhead is inside a material group, filter or clip.
 - Every architecture connector starts on its source outline and ends on its target outline; only the weights path is dashed.
-- Slide bar lengths stay proportional to 42, 21 and 8; the slide uses two type sizes (56 and 26), the diagram two (24 and 18).
+- Slide bar lengths stay proportional to 42, 21 and 8; the slide uses two type sizes (56 and 26), the diagram two (22 and 18).
 - In Noto Sans no text box leaves the canvas or overlaps another; node labels keep 12 units of margin; edge labels touch no node.
-- Rendered contrast across all 3 modes × 3 families × 3 scenes (27 PNGs, solid ink vs composited background): minimum primary text **12.66:1** (target ≥ 7:1), secondary text **6.55:1** (≥ 4.5:1), functional boundaries **3.62:1**, chart outline **4.46:1**, connectors **14.07:1** (≥ 3:1).
-- Interface, in Chromium: at 1365 × 768 the same text and control rectangles in all three families, buttons 48 px high, switch target 64 × 44 px, switch click toggles `checked` and On/Off, `backdrop-filter` is `blur(12px)` on Frosted Glass and `none` on Matte; at 375 × 740 no horizontal overflow and range slider responds to `ArrowRight`; `prefers-contrast: more` drops `backdrop-filter` and applies Sharp outline (`#454A52`, 3 px); `data-matter-effects="opaque"` drops both `backdrop-filter` and `.m-liquid-glass::before`; `@media print` sets white canvas/surfaces with no shadow or backdrop layer.
+- Rendered contrast across all 3 modes × 3 families × 3 scenes (27 PNGs, solid ink vs composited background): minimum primary text **11.93:1** (target ≥ 7:1), secondary text **5.97:1** (≥ 4.5:1), connectors **10.27:1**, chart axis **12.30:1**, Flat chart outline **3.05:1** (≥ 3:1).
+- Information contrast is separated from material contrast: modes tune connector weight, Flat chart/table borders, subtle parent hairlines and contact-shadow crispness without forcing uniform thick dark outlines onto sculpted material surfaces.
+- Pictures First: every architecture node carries a crisp vector device/sensor/model/storage icon outside every material group, filter and clip; the canvas stays solid matte with no global diagonal shading.
+- Interface, in Chromium: at 1365 × 768 the same text and control rectangles in all three families, buttons 48 px high, switch target 66 × 44 px, switch click toggles `checked` and On/Off, `backdrop-filter` is `blur(12px)` on Frosted Glass and `none` on Matte; at 375 × 740 no horizontal overflow and range slider responds to `ArrowRight`; `prefers-contrast: more` drops `backdrop-filter` and adds a 2.5 px outline (`#454A52`); `data-matter-effects="opaque"` drops both `backdrop-filter` and `.m-liquid-glass::before`; `@media print` sets white canvas/surfaces with no shadow.
 - Representative SVG construction read path, excluding optional palettes, layout, calibration and inspection: old entry + materials + renderers = 17,873 bytes. For the new Silver diagram count `SKILL.md` (5,973 B) + `glassy.md` (7,260 B) = 13,233 B; add `composition.md` (5,367 B) for layout, `palettes.md` (3,562 B) for a new palette and this file for inspection. Bytes divided by four is only a token estimate, not a measured model cost.
 - `tools/matter_svg.py` writes the atlas and six scenes as SVG and PNG in about 2 s on the authoring workstation.
 
 **Qualitative, from looking at the renders**
 
-- Families are distinct at a glance on the slide and in the interface. In the architecture diagram the dominant materials differ less at 68-unit node height (ceramic, enamel and Silver Glass are all quiet by design); the focal node carries most of the difference.
-- Against `examples/blocks.svg` the Silver face retains the same gradient and bright horizontal/dark lateral rim. The technical contrast mode deliberately strengthens the outer functional outline; the outline is independent of the optical rim.
-- Frosted Glass softens the change of light and the traces beneath it; Liquid Glass steps a trace inward at the lip. Text above both stays sharp.
-- Chrome reads as chrome only above roughly 40 px; the 30 px mirror thumbs on the interface switches sit below that limit and read as small metallic discs.
+- Families are distinct at a glance without labels across the atlas, architecture diagram, slide and interface: Matte reads through diffuse volume and contact shadows, Polished through coherent specular reflections and chrome bevels, and Glassy through darker lateral rims, bright upper/lower highlights and local trace diffusion/refraction.
+- Against `examples/blocks.svg` and the Glass Design architecture references, Silver Glass retains the controlled silver face, bright horizontal rims, darker lateral rims and subdued matte parents.
+- Frosted Glass softly diffuses the horizontal mounting rails beneath the focal `Model` unit; Liquid Glass bends traces inward at the curved lip. Text, icons and connectors stay sharp above all effects.
+- Chrome reads as chrome cleanly above roughly 40 px; the 32 px mirror thumbs on the interface switches sit slightly below that limit.
 - librsvg and Chromium renders of `atlas`, `slide-glassy` and `slide-polished` match by eye side by side.
 - Grayscale and reduced-contrast (`+level 10%,90%`) inspection of `architecture-glassy` keeps hierarchy, group boundaries, labels, arrowheads and the dashed path legible.
 

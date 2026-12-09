@@ -15,7 +15,7 @@ Worked examples: [choosing the figure](choosing-the-figure.md).
 
 Then tighten:
 
-- Prefer an image, diagram or mark to a sentence. Cut text that repeats what the picture shows.
+- **Pictures First**: represent meaningful devices, sensors, models, processors and storage with coherent visual objects and crisp icons rather than text-filled rounded rectangles. Cut text that repeats what the picture shows.
 - Two type sizes: one for main labels, one for detail. A third only for a title.
 - Close up whitespace that separates nothing. Size the canvas to the content; do not centre a small diagram on a large page.
 - Vary the containers. A grid of equal rounded cards (Bento) says every item matters equally; use it only when that is true. Rows, a table or unboxed text are often better.
@@ -25,8 +25,8 @@ Then tighten:
 
 | Role | Material | Why |
 |---|---|---|
-| Canvas | Solid matte Canvas; pure white when publication requires it | Everything else is judged against it. |
-| Parent or group | Secondary Surface; use a crisp edge if the boundary conveys membership | A parent that competes with its children hides the grouping. |
+| Canvas | Quiet solid matte Canvas (`#E3E6EA`); pure white when publication requires it. No global diagonal shading. | Everything else is judged against it. |
+| Parent or group | Subdued matte surface (`#EFF2F5` / `#F7F8FA`) with a subtle hairline boundary | A parent that competes with its children hides the grouping. |
 | Peers (nodes, cards, panels) | The **dominant** material, identical on every peer | Likeness shows they are the same kind of thing. |
 | Focal object, control or hero | The **complement**, on one to three shapes | Difference shows where to look or what to touch. |
 | Text, numbers, chart marks, axes, connectors, arrowheads, icons | Never a material | They are the information. Keep them sharp, editable and above every effect. |
@@ -64,7 +64,7 @@ Recommendations, not rules. An explicit request or an approved project baseline 
 ## Lighting
 
 - One light for the whole scene, from above and slightly left unless the scene says otherwise. Shadows fall down and slightly right; highlights sit top-left.
-- One soft change of light behind several blocks helps materials separate. Keep it unstroked and low in contrast.
+- Keep the global canvas quiet and solid matte; do not slash a decorative diagonal tone wave across the page. Place purposeful local features (traces, pads, controls) only where a transmitting Glassy surface needs real detail to diffuse or bend.
 - Shadows stay short. If a shadow is the first thing seen, halve it.
 - On paper or in grayscale, drop cast shadows before anything else.
 

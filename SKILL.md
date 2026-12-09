@@ -9,7 +9,7 @@ description: Design or restyle scientific figures, architecture diagrams, charts
 
 Matte is the foundation. Polished and Glassy are added, alone or together, where content, context and hierarchy call for them. The result should feel refined, tactile and precise, never decorative or futuristic.
 
-**Soft Materials, Sharp Information.** Use a restrained matte canvas and crisp boundaries. Choose contrast independently of finish: Balanced by default, Soft for expressive work, Sharp for scientific diagrams and dense interfaces. On the actual composite target at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and functional boundaries** in every mode. Strengthen hierarchy and edges before effects; remove an effect rather than lose information.
+**Soft Materials, Sharp Information.** Use a quiet, solid matte canvas (no global diagonal background shading) and separate information contrast from material contrast. High contrast sharpens ink, connectors, data marks and functional boundaries — never slap uniform thick dark outlines onto sculpted material surfaces. Subdue parent containers with quiet tonal steps and subtle hairlines; give functional elements and focal objects material-specific edge construction so each family is recognizable without its label. Choose contrast independently of finish: Balanced by default, Soft for expressive work, Sharp for scientific diagrams and dense interfaces. On the actual composite target at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and functional boundaries** in every mode. Strengthen hierarchy and edges before effects; remove an effect rather than lose information.
 
 Follow the requested style, language and output format. Reuse choices the project or this conversation already settled; do not ask again or reload a reference you have read. Preserve interface actions, labels and states; in figures, preserve values, units, groups, arrow directions and reading order. A visual reference guides appearance; it is not evidence for a claim or permission to copy a logo.
 
@@ -29,7 +29,7 @@ Ask a question only when a wrong guess would change the deliverable; otherwise c
 ## Structure before material
 
 - White, neutral gray and silver surfaces. Accents are few and mean something; a project palette or brand is kept as given.
-- Images and marks over text. Two type sizes, a third only for a title. No whitespace that separates nothing.
+- **Pictures First**: represent meaningful devices, sensors, models, processors and storage through coherent visual objects and crisp icons rather than text-only rounded rectangles. Two type sizes, a third only for a title. No whitespace that separates nothing.
 - Text, charts, data marks, connectors and icons stay sharp, editable and outside every material effect.
 - Material reinforces hierarchy: peers look alike, and the focal object may carry more.
 - Avoid repeated card grids (Bento), heavy shadows, decorative gradients, glows, the generic AI look and clutter.

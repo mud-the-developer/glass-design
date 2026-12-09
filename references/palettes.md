@@ -16,9 +16,9 @@ Prefer a solid matte canvas. Preserve pure white for publication or print when r
 | Secondary Ink | `#454A52` | Units, descriptions, secondary labels |
 | Primary Ink | `#17191C` | Headings, values, primary labels |
 
-**Contrast modes.** Balanced is the default. Soft uses a thinner structural edge for expressive compositions; Sharp uses a stronger, wider edge for technical figures and dense interfaces. Never soften essential ink. Control roughness, light direction/intensity, canvas luminance, structural edge and information contrast separately. A change of mode does not change the material, geometry, type size or data.
+**Contrast modes.** Balanced is the default. Separate information contrast from material contrast: modes tune connector weight, Flat/chart structural frames, subtle parent hairlines and material contact-shadow crispness — never wrap every sculpted surface in a uniform thick dark outline. Soft uses lighter structural hairlines for expressive compositions; Sharp strengthens connectors, Flat technical frames and material contact shadows for diagrams and dense interfaces. Never soften essential ink. Control roughness, light direction/intensity, canvas luminance, structural edge and information contrast separately. A change of mode does not change the material, geometry, type size or data.
 
-Matte: keep diffuse light, define the silhouette and shorten the contact shadow. Polished: keep distinct bright and dark reflections, but place ink on a nonreflective plate. Glassy: keep a visible structural edge separate from the bright rim; reduce transmission or put a stable plate under labels on changing backgrounds.
+Matte: diffuse lighting, tactile volume and controlled contact shadows without hard dark wireframes. Polished: coherent bright/dark specular reflections and machined bevels, with ink on a nonreflective plate rather than stacked decorative borders. Glassy: optical depth, controlled transmission, darker lateral rims and crisp upper/lower highlights; keep a fine functional edge separate from the optical rim and put a stable plate under labels on changing backgrounds.
 
 ## Accents
 

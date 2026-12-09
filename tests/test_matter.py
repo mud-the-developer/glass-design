@@ -118,8 +118,13 @@ class SvgTests(unittest.TestCase):
         self.assertEqual(sorted(labels), sorted([
             'Device', 'Edge node', 'Cloud', 'Camera', 'IMU', 'Sync', 'Actuator', 'Encoder', 'Model', '8 ms per frame', 'Planner',
             'Model registry', 'Telemetry store', '30 Hz', 'features', 'detections', 'commands', 'logs', 'weights', 'model artifact']))
+        self.assertEqual({el.get('font-size') for el in root.iter(SVG + 'text')}, {'22', '18'})
         boxes = {el.get('id')[5:]: tuple(map(float, el.get('data-box').split())) for el in root.iter() if el.get('id', '').startswith('node-')}
         self.assertEqual(len(boxes), 9)
+        for el in root.iter():
+            if el.get('id', '').startswith('node-'):
+                # Pictures First: every architecture node carries a crisp vector icon group alongside its label.
+                self.assertIsNotNone(el.find(SVG + 'g'), el.get('id'))
         groups = [g[2:] for g in m.ARCH_GROUPS]
         for x, y, w, h in boxes.values():  # each node sits wholly inside one group
             self.assertEqual(sum(gx < x and gy < y and x + w < gx + gw and y + h < gy + gh for gx, gy, gw, gh in groups), 1)
@@ -144,17 +149,31 @@ class SvgTests(unittest.TestCase):
 
     def test_material_changes_preserve_slide_silhouette_and_metadata(self):
         for mode in m.MODES:
-            outlines = [parse(m.slide(family, mode)).find('.//*[@data-material]')[-1].get('d') for family in m.FAMILIES]
+            outlines = [parse(m.slide(family, mode)).find('.//*[@data-material]/*[@data-silhouette]').get('d') for family in m.FAMILIES]
             self.assertEqual(len(set(outlines)), 1)
         self.assertEqual(parse(m.Doc(10, 10, 'R&D', 'a < b').svg()).find(SVG + 'title').text, 'R&D')
+
     def test_contrast_modes_are_independent_of_material_family(self):
         for scene, draw in SCENES.items():
             for family in m.FAMILIES:
                 renders = {mode: parse(draw(family, mode)) for mode in m.MODES}
-                defs = {ET.tostring(r.find(SVG + 'defs'), encoding='unicode') for r in renders.values()}
-                self.assertEqual(len(defs), 1, (scene, family))
-                strokes = {mode: renders[mode].find('.//*[@data-material]')[-1].get('stroke-width') for mode in m.MODES}
-                self.assertEqual(len(set(strokes.values())), 3, (scene, family))
+                # Information contrast (connector / chart stroke width) varies by mode without changing material assignments.
+                mats = {tuple(el.get('data-material') for el in r.iter() if el.get('data-material')) for r in renders.values()}
+                self.assertEqual(len(mats), 1, (scene, family))
+                if scene == 'architecture':
+                    conn_ws = {r.find('.//*[@marker-end]').get('stroke-width') for r in renders.values()}
+                    self.assertEqual(len(conn_ws), 3, (scene, family))
+                else:
+                    chart_ws = {r.find('.//*[@id="chart"]/*').get('stroke-width') for r in renders.values()}
+                    self.assertEqual(len(chart_ws), 3, (scene, family))
+                # Sculpted materials never receive a uniform thick (>= 2px) dark wireframe outline.
+                for r in renders.values():
+                    for g in r.iter():
+                        if g.get('data-material') and g.get('data-material') != 'flat':
+                            for p in g.findall(SVG + 'path'):
+                                sw = p.get('stroke-width')
+                                if sw and p.get('stroke') in (m.EDGE, m.MUTED, m.INK):
+                                    self.assertLess(float(sw), 2.0, (scene, family, g.get('data-material')))
             for mode in m.MODES:
                 kept = {content(parse(draw(family, mode))) for family in m.FAMILIES}
                 self.assertEqual(len(kept), 1, (scene, mode))
