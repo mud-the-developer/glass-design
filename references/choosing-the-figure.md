@@ -48,9 +48,18 @@ If you use glass here, try it behind the group or operation the audience needs t
 
 In slides, make the group labels, payload and arrows editable in the slide editor. Plot measured data with a chart tool; use shapes for entities and operations, not hand-sized bars. A separate sketching or canvas tool isn't a required step.
 
+## Progress: what changed our understanding?
+
+**Fictional example.** Last month the tile line ran one inspection pass: 31 of 40 known defects in 9 minutes. This week a trial added a second pass on the same batch: 37 of 40 in 12 minutes. The open decision is whether 3 extra minutes per batch fit the line's time budget; no budget has been chosen yet.
+
+Draw one timeline: **prior state → this week's action → current finding or limit**. End with the documented next action or open decision, or say no follow-up was chosen. A starting question alone is not a prior state. Use a phase when a date is unknown, and don't draw a trend across different batches or datasets. Keep the project's recognizable name as the page title.
+
+Keep the chronology, dates and next-action line plain. If glass is used, frame only the evidence behind the latest judgment: one quiet pane for a finding and its limit, with any chart on its own opaque field inside it. Match finishes when panes on different project pages serve the same role, unless the brief distinguishes them; a headline number and a chart-backed finding may still differ.
+
 ## Check the saved export at its final size
 
 - **Overview:** Can a reader find the next action down one column, or recall each project's headline from its card? Does a featured chart deserve the extra attention?
 - **Result:** Can the reader state the gain, cost, units and matched condition without subtracting two distant values or assuming equal budgets? Keep the paired takeaway in the figure or its visible caption.
 - **Study design:** Can the reader tell which points belong to the same batch? Does the figure distinguish observed variation from uncertainty in the comparison?
 - **Explanation:** Can the reader trace the handoff, name the payload and distinguish it from the local input? Reopen an editable deliverable in its destination editor and check that its labels and connectors are still separate objects.
+- **Progress:** Without the speaker, can a reader name what changed, against what, and what remains? Keep "not tested", "awaiting approval" and "no follow-up chosen" distinct.

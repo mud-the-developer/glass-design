@@ -22,7 +22,7 @@ Use the [authored mint backdrop](../examples/light-slide-backdrop.png) for a lig
 
 Judge the assembled slide, not the empty texture. If the field draws attention before the numbers, reduce its strength. A 99th-percentile color distance of about seven CIE76 units from the base is a useful reference for this particular pale field, not a requirement for every slide. Keep a chart or photograph on its own background. A diagram illustrating glass can still use a single traceable light/dark boundary inside its frame.
 
-A research-meeting deck used Silver for ordinary values, Frosted for short notes, an Optical headline number, and plain cards for a dense summary. Those choices helped *that deck*; neither “one Optical per slide” nor “white summaries only” is a general rule. Equal-status values may deserve the same treatment.
+An approved research-meeting deck keeps its opening, chronology and next-action line plain and frames one piece of evidence on each research page: an Optical card behind a headline number, or a Frosted pane for a finding and its limit, with the plot on its own white field. When the presenter questioned a Silver chart mount next to a Frosted finding, the chart mount took the Frosted finish too. Those choices were approved for *that deck*; neither “one Optical per slide” nor “white summaries only” is a general rule.
 
 ## Keep the card editable
 
