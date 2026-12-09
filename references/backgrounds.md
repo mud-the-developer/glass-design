@@ -6,9 +6,9 @@ The canvas is a quiet atmosphere: a base tone and a few broad pools of light and
 
 | Mode | Built from | Use it for |
 |---|---|---|
-| Diffuse Haze (default) | Base tone plus four broad, overlapping radial fields with an eased falloff | Diagrams, slides, product pages |
+| Diffuse Haze (default) | Bright base tone plus four broad, overlapping radial fields with an eased falloff | Diagrams, slides, product pages |
 | Silk Gradient | Base tone plus three long fields at one angle; no folds or ribbons | Covers and hero pages |
-| Clean Studio | One solid neutral, `#F6F7F8` light | Publication, print, dense interfaces, controlled material tests |
+| Clean Studio | One solid neutral, `#FAFBFC` light | Publication, print, dense interfaces, controlled material tests |
 
 In `tools/matter_svg.py`: `FIELDS`, `atmosphere(doc)` and `Doc(background=, intensity=, dark=)`. In CSS: `data-background`, `data-theme="dark"` and `--m-intensity` on the canvas element.
 
@@ -16,17 +16,18 @@ In `tools/matter_svg.py`: `FIELDS`, `atmosphere(doc)` and `Doc(background=, inte
 
 Each field is an ellipse: centre and radii as fractions of the canvas, a rotation, a tone and an opacity. Opacity falls from the centre through stops at 0, 22, 45, 68, 86 and 100% of the radius (1, .86, .56, .24, .06, 0), so no boundary shows.
 
-- **Haze.** The main light sits at the top-left corner and a smaller one at the top-right. The main shade sits at the bottom-right, a weaker one at the bottom-left. Every centre is on an edge, so the middle, where information usually sits, keeps the base tone.
+- **Haze.** Four fields in three tones over the base: the highlight at the top-left corner, the depth tone at the bottom-right, and the haze tone at the top-right and bottom-left. Every centre is on an edge or corner, so the middle, where information usually sits, keeps the base tone, while the canvas still shows a quiet, perceptible change of light that glass can reveal.
 - **Silk.** A long light band crosses the top and a long shade band the bottom, both tilted -14°. A thin, weak light streak runs through the middle at the same angle, so Silk is less quiet behind text.
 
 ## Tokens
 
 | Token | Light | Dark |
 |---|---|---|
-| Atmospheric Highlight | `#F6F7F8` | `#30353C` |
-| Atmospheric Base | `#E8EBEF` | `#1D2024` |
-| Atmospheric Depth | `#D1D5DB` | `#111316` |
-| Clean Studio | `#F6F7F8` | `#1D2024` |
+| Atmospheric Highlight | `#FAFBFC` | `#30353C` |
+| Atmospheric Base | `#F0F2F5` | `#1D2024` |
+| Atmospheric Haze | `#E4E8ED` | `#191B1F` |
+| Atmospheric Depth | `#D7DDE4` | `#111316` |
+| Clean Studio | `#FAFBFC` | `#1D2024` |
 
 Material faces stay light in both themes, so ink on a surface is always `#17191C`. Only text, connectors and plates that sit directly on the canvas follow the theme; their values are in [palettes](palettes.md).
 
@@ -49,7 +50,7 @@ Material faces stay light in both themes, so ink on a surface is always `#17191C
 | Figma, PPTX | One full-bleed rectangle per field with a radial gradient fill from the tone to fully transparent, locked behind the content. Each stays editable. PPTX may lose the rotation. |
 | Image model | Ask for "soft diffuse light gray studio backdrop, broad smooth luminance falloff, quiet center, seamless". Exclude grain, noise, texture, dust, smoke, fog, clouds, bokeh, vignette, light rays, waves, ribbons and color casts. Generate it alone; add content in an editor. |
 
-**Fallbacks.** Without gradients, fill the base tone flat (`#E8EBEF` light, `#1D2024` dark). For print and publication, use Clean Studio. The stylesheet drops the fields under `prefers-contrast: more`, uses system colors under `forced-colors` and prints on white.
+**Fallbacks.** Without gradients, fill the base tone flat (`#F0F2F5` light, `#1D2024` dark). For print and publication, use Clean Studio. The stylesheet drops the fields under `prefers-contrast: more`, uses system colors under `forced-colors` and prints on white.
 
 ## Banding
 

@@ -12,22 +12,25 @@
   --m-flat-w: 1.25px;
   --m-accent: #80c5ff;
   --m-accent-ink: #1c4b70;
-  --m-shade: 22 32 43;
+  --m-shade: 31 31 31;
   /* The canvas and what sits directly on it. These follow the theme. */
-  --m-canvas: #e8ebef;
-  --m-atmo-hi: #f6f7f8;
-  --m-atmo-depth: #d1d5db;
-  --m-studio: #f6f7f8;
+  --m-canvas: #f0f2f5;
+  --m-atmo-hi: #fafbfc;
+  --m-atmo-haze: #e4e8ed;
+  --m-atmo-depth: #d7dde4;
+  --m-studio: #fafbfc;
   --m-parent: #f3f4f6;
   --m-parent-hair: #c3c8cf;
   --m-canvas-ink: #17191c;
   --m-canvas-muted: #454a52;
   --m-intensity: 1; /* atmosphere strength, 0 to 1 */
+  --m-tint-strength: .5; /* signature material tint, 0 (monochrome) to 1 */
 }
 
 [data-theme="dark"] {
   --m-canvas: #1d2024;
   --m-atmo-hi: #30353c;
+  --m-atmo-haze: #191b1f;
   --m-atmo-depth: #111316;
   --m-studio: #1d2024;
   --m-parent: #2a2e34;
@@ -43,15 +46,19 @@
   --m-hi-2: color-mix(in srgb, var(--m-atmo-hi) calc(var(--m-intensity) * 50%), transparent);
   --m-lo: color-mix(in srgb, var(--m-atmo-depth) calc(var(--m-intensity) * 62%), transparent);
   --m-lo-2: color-mix(in srgb, var(--m-atmo-depth) calc(var(--m-intensity) * 30%), transparent);
+  --m-dp: color-mix(in srgb, var(--m-atmo-depth) calc(var(--m-intensity) * 100%), transparent);
+  --m-dp-2: color-mix(in srgb, var(--m-atmo-depth) calc(var(--m-intensity) * 50%), transparent);
+  --m-hz: color-mix(in srgb, var(--m-atmo-haze) calc(var(--m-intensity) * 100%), transparent);
+  --m-hz-2: color-mix(in srgb, var(--m-atmo-haze) calc(var(--m-intensity) * 50%), transparent);
   color: var(--m-canvas-ink);
   background-color: var(--m-canvas);
   background-attachment: fixed;
 }
 [data-background="haze"] {
-  background-image: radial-gradient(62% 42% at 8% 2%, var(--m-hi), var(--m-hi-2) 48%, transparent),
-    radial-gradient(62% 46% at 96% 98%, var(--m-lo), var(--m-lo-2) 48%, transparent),
-    radial-gradient(38% 30% at 90% 10%, var(--m-hi-2), transparent),
-    radial-gradient(40% 30% at 2% 96%, var(--m-lo-2), transparent);
+  background-image: radial-gradient(70% 54% at 6% 0%, var(--m-hi), var(--m-hi-2) 48%, transparent),
+    radial-gradient(50% 32% at 0% 98%, var(--m-hz), var(--m-hz-2) 48%, transparent),
+    radial-gradient(46% 44% at 94% 12%, var(--m-hz), var(--m-hz-2) 48%, transparent),
+    radial-gradient(74% 60% at 98% 100%, var(--m-dp), var(--m-dp-2) 48%, transparent);
 }
 [data-background="silk"] {
   background-image: linear-gradient(166deg, var(--m-hi), var(--m-hi-2) 30%, transparent 55%, var(--m-lo-2) 80%, var(--m-lo));
@@ -65,6 +72,10 @@
 
 .m {
   --m-d: 8px;
+  /* Signature tints live in light and optics, never in the body: champagne reflected light on polished
+     metal, ice-blue edges and thick regions on glass. Matte has none. At strength 0 both are neutral. */
+  --m-lit: color-mix(in srgb, #fff0d4 calc(var(--m-tint-strength) * 100%), #fff);
+  --m-ice: color-mix(in srgb, #5b8398 calc(var(--m-tint-strength) * 100%), #7c7c7c);
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -81,18 +92,19 @@
 /* ---- Matte ---- */
 /* Dense white body: broad soft shadow, shade gathering on the far edges, no dark outline. */
 .m-matte-ceramic {
-  background: linear-gradient(150deg, #fff, #f8f9fa 55%, #e9ecef);
-  box-shadow: inset 1px 1.5px 1px #fff,
-    inset calc(var(--m-d) * -.3) calc(var(--m-d) * -.4) calc(var(--m-d) * .9) rgb(125 135 148 / 22%),
-    0 0 0 .7px rgb(169 176 185 / 45%),
+  background: linear-gradient(150deg, #ffffff, #f9f9f9 55%, #ececec);
+  box-shadow: inset 1px 1.5px 1px #ffffff,
+    inset calc(var(--m-d) * -.3) calc(var(--m-d) * -.4) calc(var(--m-d) * .9) rgb(134 134 134 / 22%),
+    0 0 0 .8px rgb(150 150 150 / 55%),
     0 1.2px 2.4px rgb(var(--m-shade) / 16%),
     calc(var(--m-d) * .15) calc(var(--m-d) * .7) calc(var(--m-d) * 1.5) rgb(var(--m-shade) / 14%);
 }
 
 .m-soft-clay {
-  background: linear-gradient(135deg, #eef0f3, #e3e6ea 55%, #d3d8de);
+  background: linear-gradient(135deg, #f7f7f7, #eeeeee 55%, #e0e0e0);
   box-shadow: inset calc(var(--m-d) * .3) calc(var(--m-d) * .4) calc(var(--m-d) * .8) rgb(255 255 255 / 88%),
-    inset calc(var(--m-d) * -.3) calc(var(--m-d) * -.4) calc(var(--m-d) * .9) rgb(126 137 150 / 28%),
+    0 0 0 .7px rgb(175 175 175 / 40%),
+    inset calc(var(--m-d) * -.3) calc(var(--m-d) * -.4) calc(var(--m-d) * .9) rgb(136 136 136 / 28%),
     calc(var(--m-d) * -.35) calc(var(--m-d) * -.4) calc(var(--m-d) * .9) rgb(255 255 255 / 85%),
     calc(var(--m-d) * .4) calc(var(--m-d) * .75) calc(var(--m-d) * 1.4) rgb(var(--m-shade) / 17%);
 }
@@ -100,46 +112,56 @@
 .m-satin-metal {
   /* Brushing: fine horizontal light streaks over anodized steel bands. A material texture, never a background. */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 1.4' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.0 0 0 0 -0.45'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23b)' opacity='.24'/%3E%3C/svg%3E") 0 0 / 100% 100%,
-    linear-gradient(#d9dde1, #f1f3f5 18%, #c9ced4 48%, #b3b9c1 80%, #d0d4d9);
-  box-shadow: inset 0 1.2px 0 rgb(255 255 255 / 95%), inset 0 -1.2px 0 rgb(100 108 118 / 70%),
-    0 0 0 .75px rgb(126 134 144 / 70%),
+    linear-gradient(#dcdcdc, #f3f3f3 18%, #cdcdcd 48%, #b8b8b8 80%, #d4d4d4);
+  box-shadow: inset 0 1.2px 0 rgb(255 255 255 / 95%), inset 0 -1.2px 0 rgb(107 107 107 / 70%),
+    0 0 0 .75px rgb(133 133 133 / 70%),
     0 1.6px 2.6px rgb(var(--m-shade) / 24%),
     0 calc(var(--m-d) * .5) calc(var(--m-d) * 1.05) rgb(var(--m-shade) / 18%);
 }
 
 /* ---- Polished ---- */
-/* A mirror cannot carry type: put labels beside the object, never on it. */
-/* Mirror Chrome: a calm studio reflection. One soft dark sweep, a broad light above, a floor bounce below. */
+/* Soft Polished Metal: a large soft light on silver. A broad pale reflection, one medium-tone sweep,
+   thin highlights, nothing darker than mid grey. Labels sit beside reflective objects, never on them. */
+.m-soft-polished-metal {
+  background: linear-gradient(160deg, transparent 10%, color-mix(in srgb, var(--m-lit) 85%, transparent) 28%, transparent 46%, rgb(161 161 161 / 55%) 68%, transparent 90%),
+    linear-gradient(155deg, #f4f4f4, #e7e7e7 32%, #c8c8c8 62%, #eeeeee);
+  box-shadow: inset 0 0 calc(var(--m-d) * .4) rgb(118 118 118 / 40%), inset 0 1.5px 0 var(--m-lit),
+    0 0 0 .75px rgb(129 129 129 / 70%),
+    0 1.2px 2.4px rgb(var(--m-shade) / 20%),
+    0 calc(var(--m-d) * .65) calc(var(--m-d) * 1.2) rgb(var(--m-shade) / 20%);
+}
+
+/* Mirror Chrome, opt-in: a high-contrast studio reflection. One dark sweep, a broad light above, a floor bounce below. */
 .m-mirror-chrome {
-  background: radial-gradient(22% 7% at 27% 17%, #fff, transparent),
-    linear-gradient(transparent 84%, rgb(244 246 248 / 90%) 97%),
-    radial-gradient(95% 15% at 50% 66%, #161a1f, rgb(22 26 31 / 86%) 55%, transparent),
-    radial-gradient(95% 17% at 50% 20%, #fff, rgb(255 255 255 / 72%) 50%, transparent),
-    linear-gradient(170deg, #fff, #d5dae0 34%, #8a929c 62%, #e8ebee);
-  box-shadow: inset 0 0 calc(var(--m-d) * .5) rgb(14 18 22 / 50%), inset 0 1.3px 0 rgb(255 255 255 / 92%),
-    0 0 0 .75px rgb(86 94 104 / 65%),
+  background: radial-gradient(22% 7% at 27% 17%, #ffffff, transparent),
+    linear-gradient(transparent 84%, color-mix(in srgb, var(--m-lit) 90%, transparent) 97%),
+    radial-gradient(95% 15% at 50% 66%, #1a1a1a, rgb(26 26 26 / 86%) 55%, transparent),
+    radial-gradient(95% 17% at 50% 20%, #ffffff, rgb(255 255 255 / 72%) 50%, transparent),
+    linear-gradient(170deg, #ffffff, #d9d9d9 34%, #919191 62%, #ebebeb);
+  box-shadow: inset 0 0 calc(var(--m-d) * .5) rgb(17 17 17 / 50%), inset 0 1.3px 0 rgb(255 255 255 / 92%),
+    0 0 0 .75px rgb(93 93 93 / 65%),
     0 calc(var(--m-d) * .7) calc(var(--m-d) * 1.1) rgb(var(--m-shade) / 28%);
 }
 
-/* Liquid Chrome: the same optics in motion, on an organic silhouette. */
+/* Liquid Chrome: polished metal in motion, on an organic silhouette. The fold is mid grey, never black. */
 .m-liquid-chrome {
   border-radius: 46% 54% 52% 48% / 50% 44% 56% 50%;
-  background: radial-gradient(34% 12% at 30% 20%, #fff 0, transparent 100%),
-    radial-gradient(75% 20% at 52% 62%, #161a1f 0, rgb(22 26 31 / 88%) 45%, transparent 100%),
-    radial-gradient(60% 16% at 50% 92%, #f4f6f8 0, transparent 100%),
-    linear-gradient(160deg, #fff, #c9cfd6 30%, #78808a 62%, #e4e7ea);
-  box-shadow: inset 0 0 calc(var(--m-d) * .5) rgb(14 18 22 / 52%), inset 0 1.4px 0 rgb(255 255 255 / 92%),
-    0 0 0 .75px rgb(86 94 104 / 65%),
+  background: radial-gradient(34% 12% at 30% 20%, var(--m-lit) 0, transparent 100%),
+    radial-gradient(75% 20% at 52% 62%, rgb(114 114 114 / 80%) 0, rgb(114 114 114 / 60%) 45%, transparent 100%),
+    radial-gradient(60% 16% at 50% 92%, var(--m-lit) 0, transparent 100%),
+    linear-gradient(160deg, #ffffff, #d7d7d7 30%, #9e9e9e 62%, #e7e7e7);
+  box-shadow: inset 0 0 calc(var(--m-d) * .5) rgb(64 64 64 / 40%), inset 0 1.4px 0 rgb(255 255 255 / 92%),
+    0 0 0 .75px rgb(93 93 93 / 65%),
     0 calc(var(--m-d) * .75) calc(var(--m-d) * 1.1) rgb(var(--m-shade) / 30%);
 }
 
-/* Glossy Enamel: an opaque body under a clear coat. --m-tint colors the body. */
+/* Glossy Enamel: a white opaque body under a clear coat; only the bounce is warm. --m-tint colors the body. */
 .m-glossy-enamel {
-  background: radial-gradient(9% 12% at 20% 16%, #fff, transparent),
-    linear-gradient(transparent 80%, rgb(255 255 255 / 45%)),
-    linear-gradient(rgb(255 255 255 / 18%), transparent 50%, rgb(16 22 29 / 18%)),
-    var(--m-tint, #c8d0da);
-  box-shadow: 0 0 0 .8px rgb(127 136 148 / 60%),
+  background: radial-gradient(9% 12% at 20% 16%, #ffffff, transparent),
+    linear-gradient(transparent 80%, color-mix(in srgb, var(--m-lit) 30%, transparent)),
+    linear-gradient(rgb(255 255 255 / 18%), transparent 50%, rgb(21 21 21 / 12%)),
+    var(--m-tint, #eeeeee);
+  box-shadow: 0 0 0 .8px rgb(135 135 135 / 60%),
     0 1.2px 2.4px rgb(var(--m-shade) / 20%),
     0 calc(var(--m-d) * .6) calc(var(--m-d) * 1.2) rgb(var(--m-shade) / 18%);
 }
@@ -157,44 +179,45 @@
 
 /* ---- Glassy ---- */
 /* Silver Glass signature: one controlled silver face, a rim bright at the top and bottom and darker
-   on the sides, one thin functional outline, no cast shadow. */
+   on the sides, a faint shade where the pane thickens, one thin functional outline, no cast shadow. */
 .m-silver-glass {
-  border: 1.6px solid transparent;
+  border: 2.2px solid transparent;
   background: linear-gradient(#f7f7f7, #efefef 38%, #dedede 80%, #e9e9e9) padding-box,
-    linear-gradient(#fff, #f4f4f4 12%, #a6a6a6 36%, #a6a6a6 64%, #ededed 89%, #fbfbfb) border-box;
-  box-shadow: 0 0 0 1.15px #676767;
+    linear-gradient(#ffffff, #f4f4f4 12%, var(--m-ice) 34%, var(--m-ice) 66%, #ededed 89%, #fbfbfb) border-box;
+  box-shadow: inset 0 0 calc(var(--m-d) * .6) color-mix(in srgb, var(--m-ice) 38%, transparent), 0 0 0 1.15px #676767;
 }
 
 /* Opaque faces first; transparency is the enhancement. Optical rim: bright top/bottom, darker sides. */
 .m-frosted-glass,
 .m-liquid-glass {
   border: 1.5px solid transparent;
-  background: linear-gradient(#fff, #f2f4f7) padding-box,
-    linear-gradient(#fff, #f4f6f8 16%, #87919d 48%, #f4f6f8 84%, #fff) border-box;
-  box-shadow: 0 0 0 .85px rgb(110 120 132 / 50%),
+  background: linear-gradient(#ffffff, #f4f4f4) padding-box,
+    linear-gradient(#ffffff, #f6f6f6 16%, color-mix(in srgb, var(--m-ice) 80%, #ffffff) 48%, #f6f6f6 84%, #ffffff) border-box;
+  box-shadow: 0 0 0 .85px rgb(119 119 119 / 50%),
     0 calc(var(--m-d) * .5) calc(var(--m-d) * 1.2) rgb(var(--m-shade) / 14%);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   /* Frosted: the scene behind stays visible, softened and lifted. Never an opaque white card. */
   .m-frosted-glass {
-    background: linear-gradient(rgb(255 255 255 / 46%), rgb(255 255 255 / 24%) 60%, rgb(244 246 248 / 30%)) padding-box,
-      linear-gradient(rgb(255 255 255 / 96%), rgb(255 255 255 / 55%) 18%, rgb(140 150 162 / 45%) 50%, rgb(255 255 255 / 50%) 82%, rgb(255 255 255 / 95%)) border-box;
-    -webkit-backdrop-filter: blur(var(--m-blur, 10px));
-    backdrop-filter: blur(var(--m-blur, 10px));
-    box-shadow: inset 0 0 calc(var(--m-d) * .8) rgb(255 255 255 / 60%),
-      0 0 0 .8px rgb(110 120 132 / 50%),
+    background: linear-gradient(rgb(255 255 255 / 46%), rgb(255 255 255 / 24%) 60%, rgb(246 246 246 / 30%)) padding-box,
+      linear-gradient(rgb(255 255 255 / 96%), rgb(255 255 255 / 55%) 18%, color-mix(in srgb, var(--m-ice) 60%, transparent) 50%, rgb(255 255 255 / 50%) 82%, rgb(255 255 255 / 95%)) border-box;
+    -webkit-backdrop-filter: blur(var(--m-blur, 14px));
+    backdrop-filter: blur(var(--m-blur, 14px));
+    box-shadow: inset calc(var(--m-d) * .12) calc(var(--m-d) * .18) calc(var(--m-d) * .5) rgb(255 255 255 / 70%),
+      inset 0 0 calc(var(--m-d) * 1) color-mix(in srgb, var(--m-ice) 32%, transparent),
+      0 0 0 .8px rgb(119 119 119 / 50%),
       0 calc(var(--m-d) * .5) calc(var(--m-d) * 1.2) rgb(var(--m-shade) / 12%);
   }
 
   .m-liquid-glass {
     background: linear-gradient(135deg, rgb(255 255 255 / 30%), rgb(255 255 255 / 6%) 45%, rgb(255 255 255 / 16%)) padding-box,
-      linear-gradient(135deg, #fff, rgb(126 137 150 / 34%) 40%, rgb(126 137 150 / 30%) 64%, rgb(255 255 255 / 92%)) border-box;
+      linear-gradient(135deg, #ffffff, color-mix(in srgb, var(--m-ice) 50%, transparent) 40%, color-mix(in srgb, var(--m-ice) 45%, transparent) 64%, rgb(255 255 255 / 92%)) border-box;
     -webkit-backdrop-filter: saturate(1.15) brightness(1.03);
     backdrop-filter: saturate(1.15) brightness(1.03);
     box-shadow: inset calc(var(--m-d) * .15) calc(var(--m-d) * .25) calc(var(--m-d) * .3) rgb(255 255 255 / 82%),
-      inset calc(var(--m-d) * -.15) calc(var(--m-d) * -.25) calc(var(--m-d) * .6) rgb(11 22 32 / 22%),
-      0 0 0 .8px rgb(90 101 114 / 45%),
+      inset calc(var(--m-d) * -.15) calc(var(--m-d) * -.25) calc(var(--m-d) * .6) color-mix(in srgb, var(--m-ice) 40%, transparent),
+      0 0 0 .8px rgb(100 100 100 / 45%),
       0 calc(var(--m-d) * .75) calc(var(--m-d) * 1.25) rgb(var(--m-shade) / 14%);
   }
 
@@ -209,8 +232,8 @@
     padding: var(--m-d);
     -webkit-backdrop-filter: blur(4px) brightness(1.06);
     backdrop-filter: blur(4px) brightness(1.06);
-    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    -webkit-mask: linear-gradient(#000000 0 0) content-box exclude, linear-gradient(#000000 0 0);
+    mask: linear-gradient(#000000 0 0) content-box exclude, linear-gradient(#000000 0 0);
     pointer-events: none;
   }
 }

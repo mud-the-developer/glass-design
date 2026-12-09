@@ -7,16 +7,17 @@ The atmosphere is a few broad radial gradients: no noise, no image.
 Text, icons, marks and connectors are drawn by the caller, outside every surface.
 """
 import math
+import re
 from xml.sax.saxutils import escape
 
-# Neutral tokens (light). Atmosphere: highlight, base, depth. See references/palettes.md.
-ATMO_HI, ATMO_BASE, ATMO_DEPTH = '#F6F7F8', '#E8EBEF', '#D1D5DB'
+# Neutral tokens (light). Atmosphere: highlight, base, haze, depth. See references/palettes.md.
+ATMO_HI, ATMO_BASE, ATMO_HAZE, ATMO_DEPTH = '#FAFBFC', '#F0F2F5', '#E4E8ED', '#D7DDE4'
 SURFACE, SURFACE_2, HAIR, EDGE, MUTED, INK = '#FFFFFF', '#F3F4F6', '#C3C8CF', '#707780', '#454A52', '#17191C'
 # Canvas themes. Material faces stay light in both, so ink on a surface is always INK;
 # only text, connectors and plates that sit directly on the canvas follow the theme.
-LIGHT = {'hi': ATMO_HI, 'base': ATMO_BASE, 'depth': ATMO_DEPTH, 'studio': ATMO_HI, 'ink': INK, 'muted': MUTED,
+LIGHT = {'hi': ATMO_HI, 'base': ATMO_BASE, 'haze': ATMO_HAZE, 'depth': ATMO_DEPTH, 'studio': ATMO_HI, 'ink': INK, 'muted': MUTED,
          'plate': SURFACE_2, 'hair': HAIR}
-DARK = {'hi': '#30353C', 'base': '#1D2024', 'depth': '#111316', 'studio': '#1D2024', 'ink': '#F3F4F6', 'muted': '#B9BFC7',
+DARK = {'hi': '#30353C', 'base': '#1D2024', 'haze': '#191B1F', 'depth': '#111316', 'studio': '#1D2024', 'ink': '#F3F4F6', 'muted': '#B9BFC7',
         'plate': '#2A2E34', 'hair': '#4A515A'}
 # Information contrast, independent of material, background and lighting.
 MODES = {
@@ -27,17 +28,36 @@ MODES = {
 BACKGROUNDS = ('haze', 'silk', 'studio')
 FAMILIES = {
     'matte': ('soft-clay', 'matte-ceramic', 'satin-metal'),
-    'polished': ('mirror-chrome', 'liquid-chrome', 'glossy-enamel'),
+    'polished': ('soft-polished-metal', 'liquid-chrome', 'glossy-enamel'),
     'glassy': ('silver-glass', 'frosted-glass', 'liquid-glass'),
 }
 # Default corner radius as a fraction of the shorter side.
-RADIUS = {'flat': .14, 'soft-clay': .30, 'matte-ceramic': .24, 'satin-metal': .16, 'mirror-chrome': .24,
+RADIUS = {'flat': .14, 'soft-clay': .36, 'matte-ceramic': .22, 'satin-metal': .16, 'soft-polished-metal': .24, 'mirror-chrome': .24,
           'liquid-chrome': .30, 'glossy-enamel': .24, 'silver-glass': .18, 'frosted-glass': .22, 'liquid-glass': .26}
+
+# Signature tints. A family's colour comes from its light, not its paint: recipes are neutral grey, and
+# only colours marked `~` (reflected light, edge highlights, optical edges, thick regions) take the
+# family's temperature, given as RGB gains at full strength. Matte has none. Never accents.
+TINTS = {'polished': (1.0, .94, .83), 'glassy': (.60, .86, 1.0)}  # champagne light, ice-blue optics
+TINT_STRENGTH = .5  # 0 is the monochrome fallback (publication, print, brand palettes); 1 is the strongest allowed
+FAMILY = {m: fam for fam, mats in FAMILIES.items() for m in mats} | {'mirror-chrome': 'polished'}
+
+
+def tinted(color, family, strength):
+    """A neutral `#RRGGBB` shifted toward its family's temperature at the same lightness."""
+    gain = TINTS.get(family)
+    if not gain or not strength:
+        return color
+    rgb = [int(color[i:i + 2], 16) for i in (1, 3, 5)]
+    luma = lambda c: .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
+    k = min(luma(rgb) / luma(gain), 255 / max(gain))  # never clip a channel: that would shift the hue
+    return '#' + ''.join(f'{round(c + strength * (k * g - c)):02X}' for c, g in zip(rgb, gain))
+
 # Broad light (hi) and shade (depth) fields as fractions of the canvas: cx, cy, rx, ry, rotation, tone, opacity.
 # Stronger near the edges and corners, quiet in the middle where information usually sits.
 FIELDS = {
-    'haze': ((.08, .02, .62, .42, -8, 'hi', 1), (.96, .98, .62, .46, 14, 'depth', .62),
-             (.90, .10, .38, .30, 24, 'hi', .55), (.02, .96, .40, .30, -10, 'depth', .38)),
+    'haze': ((.06, .00, .70, .54, -8, 'hi', 1), (.98, 1.0, .74, .60, 14, 'depth', 1),
+             (.94, .12, .46, .44, 24, 'haze', 1), (.00, .98, .50, .32, -10, 'haze', 1)),
     'silk': ((.30, .08, 1.05, .30, -14, 'hi', 1), (.70, .96, 1.05, .30, -14, 'depth', .55),
              (.62, .46, .90, .14, -14, 'hi', .35)),
     'studio': (),
@@ -107,13 +127,15 @@ class Shape:
 
 
 class Doc:
-    def __init__(self, width, height, title, desc, contrast='balanced', background='haze', intensity=1.0, dark=False):
+    def __init__(self, width, height, title, desc, contrast='balanced', background='haze', intensity=1.0, dark=False,
+                 tint_strength=TINT_STRENGTH):
         if background not in BACKGROUNDS:
             raise ValueError(f'unknown background: {background}')
         self.contrast, self.mode = contrast, MODES[contrast]
         self.background, self.intensity, self.dark = background, intensity, dark
         self.tone = DARK if dark else LIGHT
         self.intensity = max(0.0, min(1.0, intensity))
+        self.tint_strength, self.family = max(0.0, min(1.0, tint_strength)), None  # family: set while a material is drawn
         self.ink, self.muted = self.tone['ink'], self.tone['muted']
         self.w, self.h, self.title, self.desc = width, height, title, desc
         self.defs, self.body, self.cache, self.n = [], [], {}, 0
@@ -135,6 +157,7 @@ class Doc:
 
     def grad(self, stops, x2=0, y2=1, x1=0, y1=0):
         """Stops: 'offset color [opacity]' strings; gradient spans the shape's bounding box."""
+        stops = [' '.join([o, self.paint(c), *a]) for o, c, *a in map(str.split, stops)]
         def make(i):
             out = f'<linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
             for stop in stops:
@@ -142,6 +165,10 @@ class Doc:
                 out += f'<stop offset="{o}" stop-color="{c}"' + (f' stop-opacity="{a[0]}"' if a else '') + '/>'
             return out + '</linearGradient>'
         return self._def(('grad', tuple(stops), x1, y1, x2, y2), make)
+
+    def paint(self, markup):
+        """Resolve every `#RRGGBB~` in `markup`: the localized tint of the material being drawn."""
+        return re.sub('(#[0-9A-F]{6})~', lambda m: tinted(m[1], self.family, self.tint_strength), markup)
 
     def field(self, cx, cy, rx, ry, rot, color, opacity):
         """A broad elliptical pool of light or shade whose edge cannot be seen: eased falloff, no filter."""
@@ -164,7 +191,7 @@ class Doc:
 
     def svg(self):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {self.w} {self.h}" '
-                f'width="{self.w}" height="{self.h}" data-contrast="{self.contrast}" data-background="{self.background}"'
+                f'width="{self.w}" height="{self.h}" data-contrast="{self.contrast}" data-background="{self.background}" data-tint="{f(self.tint_strength)}"'
                 f'{" data-theme=" + chr(34) + "dark" + chr(34) if self.dark else ""} role="img" aria-labelledby="title desc">\n'
                 f'<title id="title">{escape(self.title)}</title>\n<desc id="desc">{escape(self.desc)}</desc>\n'
                 f'<defs>\n' + '\n'.join(self.defs) + '\n</defs>\n' + '\n'.join(self.body) + '\n</svg>\n')
@@ -182,7 +209,7 @@ def atmosphere(doc):
     return out
 
 
-def _shadow(doc, d, dy, sd, opacity, dx=0, color='#16202B'):
+def _shadow(doc, d, dy, sd, opacity, dx=0, color='#1F1F1F'):
     return (f'<path d="{d}" transform="translate({f(dx)} {f(dy)})" fill="{color}" opacity="{f(opacity)}" '
             f'filter="url(#{doc.blur(sd)})"/>')
 
@@ -200,6 +227,7 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
     s, r = shape.s, shape.radius(material)
     d = shape.d(r)
     k = doc.mode['edge_k']
+    doc.family = FAMILY.get(material)
     x, y, w, h = shape.x, shape.y, shape.w, shape.h
     out = [f'<g data-material="{material}">']
     add = out.append
@@ -213,11 +241,11 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
         if shadow:
             add(_shadow(doc, d, s * .07, s * .07, .14 * k, dx=s * .015))
             add(_shadow(doc, d, s * .012, s * .014, .16 * k))
-        face = doc.grad(['0 #FFFFFF', '.55 #F8F9FA', '1 #E9ECEF'], x2=.55, y2=1)
+        face = doc.grad(['0 #FFFFFF', '.55 #F9F9F9', '1 #ECECEC'], x2=.55, y2=1)
         add(f'<path data-silhouette="1" d="{d}" fill="{tint or f"url(#{face})"}"/>')
-        add(_inner(doc, d, clip, '#7D8794', s * .09, s * .05, .26, dx=-s * .03, dy=-s * .04))
+        add(_inner(doc, d, clip, '#868686', s * .09, s * .05, .26, dx=-s * .03, dy=-s * .04))
         add(_inner(doc, d, clip, '#FFFFFF', s * .05, s * .02, .95, dx=s * .012, dy=s * .018))
-        add(f'<path d="{d}" fill="none" stroke="#A9B0B9" stroke-opacity="{f(.45 * k)}" stroke-width=".7"/>')
+        add(f'<path d="{d}" fill="none" stroke="#969696" stroke-opacity="{f(.55 * k)}" stroke-width=".8"/>')
 
     elif material == 'soft-clay':
         # Pressed pad: a white lift toward the light, a soft cast away from it, cushioned edges.
@@ -226,52 +254,73 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
             add(_shadow(doc, d, -s * .035, s * .045, .9, dx=-s * .03, color='#FFFFFF'))
             add(_shadow(doc, d, s * .065, s * .065, .17 * k, dx=s * .035))
             add(_shadow(doc, d, s * .014, s * .016, .10 * k))
-        face = doc.grad(['0 #EEF0F3', '.55 #E3E6EA', '1 #D3D8DE'], x2=1, y2=1)
+        face = doc.grad(['0 #F7F7F7', '.55 #EEEEEE', '1 #E0E0E0'], x2=1, y2=1)
         add(f'<path data-silhouette="1" d="{d}" fill="{tint or f"url(#{face})"}"/>')
         add(_inner(doc, d, clip, '#FFFFFF', s * .10, s * .045, .9, dx=s * .022, dy=s * .03))
-        add(_inner(doc, d, clip, '#7E8996', s * .09, s * .05, .28, dx=-s * .022, dy=-s * .03))
+        add(_inner(doc, d, clip, '#888888', s * .09, s * .05, .28, dx=-s * .022, dy=-s * .03))
+        add(f'<path d="{d}" fill="none" stroke="#AFAFAF" stroke-opacity="{f(.4 * k)}" stroke-width=".7"/>')
 
     elif material == 'satin-metal':
         clip = doc.clip(d)
         if shadow:
             add(_shadow(doc, d, s * .045, s * .045, .18 * k, dx=s * .01))
             add(_shadow(doc, d, s * .01, s * .01, .24 * k))
-        face = doc.grad(['0 #D9DDE1', '.18 #F1F3F5', '.48 #C9CED4', '.80 #B3B9C1', '1 #D0D4D9'])
+        face = doc.grad(['0 #DCDCDC', '.18 #F3F3F3', '.48 #CDCDCD', '.80 #B8B8B8', '1 #D4D4D4'])
         add(f'<path data-silhouette="1" d="{d}" fill="url(#{face})"/>')
         if s >= 48:
             add(f'<g clip-path="url(#{clip})"><rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" '
                 f'fill="#FFFFFF" opacity=".22" filter="url(#{doc.brush()})"/></g>')
-        edge = doc.grad(['0 #FFFFFF .95', '.3 #FFFFFF .2', '.75 #646C76 .2', '1 #646C76 .7'])
+        edge = doc.grad(['0 #FFFFFF .95', '.3 #FFFFFF .2', '.75 #6B6B6B .2', '1 #6B6B6B .7'])
         add(f'<path d="{shape.d(r, .6)}" fill="none" stroke="url(#{edge})" stroke-width="1.2"/>')
-        add(f'<path d="{d}" fill="none" stroke="#7E8690" stroke-opacity=".7" stroke-width=".75"/>')
+        add(f'<path d="{d}" fill="none" stroke="#858585" stroke-opacity=".7" stroke-width=".75"/>')
+
+    elif material == 'soft-polished-metal':
+        # Polished metal under a large soft light: a broad pale reflection, one medium-tone sweep that
+        # drifts across the diagonal, thin highlights. No black band: nothing on the face is darker than mid grey.
+        clip = doc.clip(d)
+        if shadow:
+            add(_shadow(doc, d, s * .055, s * .05, .2 * k, dx=s * .01))
+            add(_shadow(doc, d, s * .01, s * .012, .2 * k))
+        base = doc.grad(['0 #F4F4F4', '.32 #E7E7E7', '.62 #C8C8C8', '1 #EEEEEE'], x2=.45, y2=1)
+        add(f'<path data-silhouette="1" d="{d}" fill="url(#{base})"/>')
+        add(f'<g clip-path="url(#{clip})">'
+            f'<path d="M{f(x - w * .1)} {f(y + h * .78)}C{f(x + w * .30)} {f(y + h * .70)} {f(x + w * .55)} {f(y + h * .50)} {f(x + w * 1.1)} {f(y + h * .30)}'
+            f'V{f(y + h * .58)}C{f(x + w * .62)} {f(y + h * .74)} {f(x + w * .35)} {f(y + h * .94)} {f(x - w * .1)} {f(y + h * 1.04)}Z" '
+            f'fill="#A1A1A1" opacity=".62" filter="url(#{doc.blur(s * .055)})"/>'
+            f'<path d="M{f(x - w * .1)} {f(y + h * .50)}C{f(x + w * .28)} {f(y + h * .46)} {f(x + w * .55)} {f(y + h * .26)} {f(x + w * 1.1)} {f(y + h * .04)}" '
+            f'fill="none" stroke="#FFFFFF~" stroke-width="{f(s * .2)}" opacity=".85" filter="url(#{doc.blur(s * .05)})"/></g>')
+        add(_inner(doc, d, clip, '#767676', s * .04, s * .014, .4))
+        edge = doc.grad(['0 #FFFFFF~ .95', '.5 #FFFFFF .35', '1 #FFFFFF~ .85'], x2=1, y2=1)
+        add(f'<path d="{shape.d(r, .8)}" fill="none" stroke="url(#{edge})" stroke-width="1.5"/>')
+        add(f'<path d="{d}" fill="none" stroke="#818181" stroke-opacity=".7" stroke-width=".75"/>')
 
     elif material == 'mirror-chrome':
-        # A calm studio reflected in a still, gently convex face: one soft dark sweep that drifts across the
-        # middle, a broad light above it, a floor bounce below. Same optics as Liquid Chrome, at rest.
+        # Opt-in, high drama: a calm studio reflected in a still, gently convex face. One dark sweep that
+        # drifts across the middle, a broad light above it, a floor bounce below.
         clip = doc.clip(d)
         if shadow:
             add(_shadow(doc, d, s * .06, s * .045, .28 * k))
-        base = doc.grad(['0 #FFFFFF', '.34 #D5DAE0', '.62 #8A929C', '1 #E8EBEE'], x2=.35, y2=1)
+        base = doc.grad(['0 #FFFFFF', '.34 #D9D9D9', '.62 #919191', '1 #EBEBEB'], x2=.35, y2=1)
         add(f'<path data-silhouette="1" d="{d}" fill="url(#{base})"/>')
         add(f'<g clip-path="url(#{clip})">'
             f'<path d="M{f(x - w * .1)} {f(y + h * .57)}C{f(x + w * .30)} {f(y + h * .45)} {f(x + w * .62)} {f(y + h * .68)} {f(x + w * 1.1)} {f(y + h * .50)}'
             f'V{f(y + h * .68)}C{f(x + w * .62)} {f(y + h * .90)} {f(x + w * .30)} {f(y + h * .66)} {f(x - w * .1)} {f(y + h * .80)}Z" '
-            f'fill="#161A1F" opacity=".9" filter="url(#{doc.blur(s * .02)})"/>'
+            f'fill="#1A1A1A" opacity=".9" filter="url(#{doc.blur(s * .02)})"/>'
             f'<path d="M{f(x - w * .1)} {f(y + h * .22)}C{f(x + w * .30)} {f(y + h * .12)} {f(x + w * .62)} {f(y + h * .30)} {f(x + w * 1.1)} {f(y + h * .16)}" '
             f'fill="none" stroke="#FFFFFF" stroke-width="{f(s * .17)}" opacity=".95" filter="url(#{doc.blur(s * .035)})"/>'
             f'<path d="M{f(x)} {f(y + h * .97)}C{f(x + w * .35)} {f(y + h * .88)} {f(x + w * .65)} {f(y + h * 1.0)} {f(x + w)} {f(y + h * .90)}" '
-            f'fill="none" stroke="#F4F6F8" stroke-width="{f(s * .09)}" opacity=".9" filter="url(#{doc.blur(s * .028)})"/>'
+            f'fill="none" stroke="#F6F6F6~" stroke-width="{f(s * .09)}" opacity=".9" filter="url(#{doc.blur(s * .028)})"/>'
             # Fine structure a real mirror shows: a thin far-wall line, a crisp glint under the sweep, one hot spot.
             f'<path d="M{f(x - w * .1)} {f(y + h * .41)}C{f(x + w * .30)} {f(y + h * .31)} {f(x + w * .62)} {f(y + h * .50)} {f(x + w * 1.1)} {f(y + h * .35)}" '
-            f'fill="none" stroke="#2A3038" stroke-width="{f(max(.8, s * .014))}" opacity=".45" filter="url(#{doc.blur(s * .005)})"/>'
+            f'fill="none" stroke="#2F2F2F" stroke-width="{f(max(.8, s * .014))}" opacity=".45" filter="url(#{doc.blur(s * .005)})"/>'
             f'<path d="M{f(x - w * .1)} {f(y + h * .845)}C{f(x + w * .30)} {f(y + h * .70)} {f(x + w * .62)} {f(y + h * .94)} {f(x + w * 1.1)} {f(y + h * .72)}" '
             f'fill="none" stroke="#FFFFFF" stroke-width="{f(max(.8, s * .012))}" opacity=".9" filter="url(#{doc.blur(s * .004)})"/>'
             f'<ellipse cx="{f(x + w * .27)}" cy="{f(y + h * .17)}" rx="{f(w * .08)}" ry="{f(h * .028)}" fill="#FFFFFF" '
             f'transform="rotate(-8 {f(x + w * .27)} {f(y + h * .17)})" filter="url(#{doc.blur(s * .006)})"/></g>')
-        add(_inner(doc, d, clip, '#0E1216', s * .05, s * .015, .5))
+        add(_inner(doc, d, clip, '#111111', s * .05, s * .015, .5))
         edge = doc.grad(['0 #FFFFFF .92', '.5 #FFFFFF .12', '1 #FFFFFF .78'], x2=1, y2=1)
         add(f'<path d="{shape.d(r, .7)}" fill="none" stroke="url(#{edge})" stroke-width="1.35"/>')
-        add(f'<path d="{d}" fill="none" stroke="#565E68" stroke-opacity=".65" stroke-width=".75"/>')
+        add(f'<path d="{d}" fill="none" stroke="#5D5D5D" stroke-opacity=".65" stroke-width=".75"/>')
 
     elif material == 'liquid-chrome':
         blob = shape if shape.blob or shape.r is not None else Shape(x, y, w, h, blob=.16, seed=shape.seed)
@@ -279,22 +328,22 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
         clip = doc.clip(d)
         if shadow:
             add(_shadow(doc, d, s * .06, s * .045, .30 * k))
-        base = doc.grad(['0 #FFFFFF', '.30 #C9CFD6', '.62 #78808A', '1 #E4E7EA'], x2=.6, y2=1)
+        base = doc.grad(['0 #FFFFFF', '.30 #D7D7D7', '.62 #9E9E9E', '1 #E7E7E7'], x2=.6, y2=1)
         add(f'<path data-silhouette="1" d="{d}" fill="url(#{base})"/>')
         add(f'<g clip-path="url(#{clip})">'
             f'<path d="M{f(x - w * .1)} {f(y + h * .62)}C{f(x + w * .25)} {f(y + h * .30)} {f(x + w * .45)} {f(y + h * .86)} {f(x + w * 1.1)} {f(y + h * .40)}'
             f'V{f(y + h * .62)}C{f(x + w * .55)} {f(y + h * 1.08)} {f(x + w * .30)} {f(y + h * .52)} {f(x - w * .1)} {f(y + h * .86)}Z" '
-            f'fill="#161A1F" opacity=".92" filter="url(#{doc.blur(s * .032)})"/>'
+            f'fill="#727272" opacity=".8" filter="url(#{doc.blur(s * .032)})"/>'
             f'<path d="M{f(x - w * .1)} {f(y + h * .30)}C{f(x + w * .30)} {f(y + h * .02)} {f(x + w * .55)} {f(y + h * .50)} {f(x + w * 1.1)} {f(y + h * .12)}" '
-            f'fill="none" stroke="#FFFFFF" stroke-width="{f(s * .16)}" opacity=".95" filter="url(#{doc.blur(s * .038)})"/>'
+            f'fill="none" stroke="#FFFFFF~" stroke-width="{f(s * .16)}" opacity=".95" filter="url(#{doc.blur(s * .038)})"/>'
             f'<path d="M{f(x + w * .05)} {f(y + h * .98)}C{f(x + w * .35)} {f(y + h * .78)} {f(x + w * .65)} {f(y + h * 1.02)} {f(x + w * .95)} {f(y + h * .80)}" '
-            f'fill="none" stroke="#F4F6F8" stroke-width="{f(s * .09)}" opacity=".9" filter="url(#{doc.blur(s * .028)})"/>'
+            f'fill="none" stroke="#F6F6F6~" stroke-width="{f(s * .09)}" opacity=".9" filter="url(#{doc.blur(s * .028)})"/>'
             f'<ellipse cx="{f(x + w * .30)}" cy="{f(y + h * .22)}" rx="{f(w * .09)}" ry="{f(h * .035)}" fill="#FFFFFF" '
             f'transform="rotate(-18 {f(x + w * .30)} {f(y + h * .22)})" filter="url(#{doc.blur(s * .008)})"/></g>')
-        add(_inner(doc, d, clip, '#0E1216', s * .05, s * .015, .52))
+        add(_inner(doc, d, clip, '#404040', s * .05, s * .015, .4))
         edge = doc.grad(['0 #FFFFFF .92', '.5 #FFFFFF .12', '1 #FFFFFF .78'], x2=1, y2=1)
         add(f'<path d="{blob.d(r, .7)}" fill="none" stroke="url(#{edge})" stroke-width="1.35"/>')
-        add(f'<path d="{d}" fill="none" stroke="#565E68" stroke-opacity=".65" stroke-width=".75"/>')
+        add(f'<path d="{d}" fill="none" stroke="#5D5D5D" stroke-opacity=".65" stroke-width=".75"/>')
 
     elif material == 'glossy-enamel':
         # Opaque lacquer: a diffuse body under a clear coat that mirrors one softbox (crisp top edge,
@@ -305,27 +354,28 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
             add(_shadow(doc, d, s * .01, s * .012, .20 * k))
         if tint:
             add(f'<path data-silhouette="1" d="{d}" fill="{tint}"/>')
-            body = doc.grad(['0 #FFFFFF .18', '.5 #FFFFFF 0', '1 #10161D .18'])
+            body = doc.grad(['0 #FFFFFF .18', '.5 #FFFFFF 0', '1 #151515 .18'])
             add(f'<path d="{d}" fill="url(#{body})"/>')
         else:
-            body = doc.grad(['0 #DCE2E9', '.55 #C8D0DA', '1 #A9B3BF'])
+            body = doc.grad(['0 #F7F7F7', '.55 #ECECEC', '1 #D4D4D4'])
             add(f'<path data-silhouette="1" d="{d}" fill="url(#{body})"/>')
         i = s * .06
         win = Shape(x + i, y + i * .7, w - 2 * i, h * .42, r=max(2, r - i))
         sheen = doc.grad(['0 #FFFFFF .92', '.55 #FFFFFF .38', '1 #FFFFFF .04'])
-        bounce = doc.grad(['0 #FFFFFF 0', '1 #FFFFFF .55'])
+        bounce = doc.grad(['0 #FFFFFF~ 0', '1 #FFFFFF~ .45'])
         add(f'<g clip-path="url(#{clip})"><path d="{win.d(win.r)}" fill="url(#{sheen})"/>'
             f'<rect x="{f(x)}" y="{f(y + h * .78)}" width="{f(w)}" height="{f(h * .22)}" fill="url(#{bounce})" filter="url(#{doc.blur(s * .03)})"/>'
             f'<ellipse cx="{f(x + w * .2)}" cy="{f(y + h * .16)}" rx="{f(s * .045)}" ry="{f(s * .025)}" fill="#FFFFFF"/></g>')
-        add(f'<path d="{d}" fill="none" stroke="#7F8894" stroke-opacity=".6" stroke-width=".8"/>')
+        add(f'<path d="{d}" fill="none" stroke="#878787" stroke-opacity=".6" stroke-width=".8"/>')
 
     elif material == 'silver-glass':
         # Signature: a controlled silver face, a rim band bright at the top and bottom and dark on the
         # sides, and one thin functional outline. No cast shadow: it is a pane, not an object on paper.
         face = doc.grad(['0 #F7F7F7', '.38 #EFEFEF', '.80 #DEDEDE', '1 #E9E9E9'])
-        rim = doc.grad(['0 #FFFFFF', '.12 #F4F4F4', '.36 #A6A6A6', '.64 #A6A6A6', '.89 #EDEDED', '1 #FBFBFB'])
+        rim = doc.grad(['0 #FFFFFF', '.12 #F4F4F4', '.34 #7C7C7C~', '.66 #7C7C7C~', '.89 #EDEDED', '1 #FBFBFB'])
         add(f'<path data-silhouette="1" d="{d}" fill="url(#{face})" stroke="#676767" stroke-width="1.15"/>')
-        add(f'<path d="{shape.d(r, 1.4)}" fill="none" stroke="url(#{rim})" stroke-width="1.6"/>')
+        add(_inner(doc, d, doc.clip(d), '#8A8A8A~', s * .07, s * .035, .42))  # internal shade where the pane thickens
+        add(f'<path d="{shape.d(r, 1.6)}" fill="none" stroke="url(#{rim})" stroke-width="2.2"/>')
 
     elif material == 'frosted-glass':
         # A thin sheet that scatters: the scene behind arrives softened and lifted, with a cool rim.
@@ -333,13 +383,14 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
         if shadow:
             add(_shadow(doc, d, s * .045, s * .05, .12 * k, dx=s * .01))
         if backdrop:
-            add(f'<g clip-path="url(#{clip})"><use href="#{backdrop}" xlink:href="#{backdrop}" filter="url(#{doc.blur(max(3, s * .03))})"/></g>')
-        veil = doc.grad(['0 #FFFFFF .46', '.6 #FFFFFF .24', '1 #F4F6F8 .3'] if backdrop else ['0 #FFFFFF', '1 #F1F3F6'])
+            add(f'<g clip-path="url(#{clip})"><use href="#{backdrop}" xlink:href="#{backdrop}" filter="url(#{doc.blur(max(3, s * .045))})"/></g>')
+        veil = doc.grad(['0 #FFFFFF .46', '.6 #FFFFFF .24', '1 #F6F6F6 .3'] if backdrop else ['0 #FFFFFF', '1 #F3F3F3'])
         add(f'<path data-silhouette="1" d="{d}" fill="url(#{veil})"/>')
-        add(_inner(doc, d, clip, '#FFFFFF', s * .06, s * .03, .7))
-        edge = doc.grad(['0 #FFFFFF 1', '.18 #FFFFFF .55', '.5 #8C96A2 .45', '.82 #FFFFFF .5', '1 #FFFFFF .95'])
+        add(_inner(doc, d, clip, '#929292~', s * .08, s * .035, .5))
+        add(_inner(doc, d, clip, '#FFFFFF', s * .05, s * .02, .7, dx=s * .01, dy=s * .014))
+        edge = doc.grad(['0 #FFFFFF 1', '.18 #FFFFFF .55', '.5 #959595~ .6', '.82 #FFFFFF .5', '1 #FFFFFF .95'])
         add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="1.6"/>')
-        add(f'<path d="{d}" fill="none" stroke="#6E7884" stroke-opacity="{f(.5 * k)}" stroke-width=".8"/>')
+        add(f'<path d="{d}" fill="none" stroke="#777777" stroke-opacity="{f(.5 * k)}" stroke-width=".8"/>')
 
     elif material == 'liquid-glass':
         # A clear, thick lens: the centre magnifies, the rounded lip compresses the scene so a line steps
@@ -358,14 +409,14 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
             add(sample(1.04, clip))
             add(sample(.84, ring, .5))
         add(f'<path data-silhouette="1" d="{d}" fill="#FFFFFF" fill-opacity="{.06 if backdrop else 1}"/>')
-        lipfill = doc.grad(['0 #FFFFFF .55', '.45 #FFFFFF .08', '1 #FFFFFF .35'], x2=1, y2=1)
+        lipfill = doc.grad(['0 #FFFFFF .55', '.45 #BFBFBF~ .45', '1 #FFFFFF .35'], x2=1, y2=1)
         add(f'<path d="{d}{shape.d(r, lip)}" fill-rule="evenodd" fill="url(#{lipfill})"/>')
-        add(_inner(doc, d, clip, '#0B1620', s * .05, s * .025, .22, dx=-s * .01, dy=-s * .016))
-        add(f'<path d="{shape.d(r, lip)}" fill="none" stroke="#6F7A87" stroke-opacity=".45" stroke-width="1"/>')
+        add(_inner(doc, d, clip, '#414141~', s * .05, s * .025, .22, dx=-s * .01, dy=-s * .016))
+        add(f'<path d="{shape.d(r, lip)}" fill="none" stroke="#797979~" stroke-opacity=".55" stroke-width="1"/>')
         add(f'<path d="{shape.d(r, lip + 1)}" fill="none" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="1"/>')
-        edge = doc.grad(['0 #FFFFFF 1', '.4 #7E8996 .35', '.6 #7E8996 .3', '1 #FFFFFF .95'], x2=1, y2=1)
+        edge = doc.grad(['0 #FFFFFF 1', '.4 #888888~ .45', '.6 #888888~ .4', '1 #FFFFFF .95'], x2=1, y2=1)
         add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="1.6"/>')
-        add(f'<path d="{d}" fill="none" stroke="#56616E" stroke-opacity="{f(.5 * k)}" stroke-width=".8"/>')
+        add(f'<path d="{d}" fill="none" stroke="#606060" stroke-opacity="{f(.5 * k)}" stroke-width=".8"/>')
         if not (shape.blob or shape.axo):
             q, i = max(r, s * .2), lip * .45
             sw = f(max(1.2, s * .018))
@@ -375,7 +426,8 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True):
                 f'fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="{sw}" stroke-linecap="round"/>')
 
     out.append('</g>')
-    doc.add(''.join(out))
+    doc.add(doc.paint(''.join(out)))
+    doc.family = None
 
 
 def stack(doc, material, shape, layers=2, dx=0, dy=0, *, backdrop=None):
@@ -395,18 +447,20 @@ def stack(doc, material, shape, layers=2, dx=0, dy=0, *, backdrop=None):
             below = f'{ident}-under'
 
 # The turned edge of a plate, per material: left-to-right tones, and the contour colour if it has one.
-_METAL = ['0 #1C2026', '.18 #8E97A1', '.42 #F6F7F9', '.6 #5A636D', '.82 #E9ECEF', '1 #1C2026']
+_METAL = ['0 #202020', '.18 #969696', '.42 #F7F7F7', '.6 #626262', '.82 #ECECEC', '1 #202020']
+_SOFT = ['0 #949494', '.2 #CDCDCD', '.45 #F7F7F7~', '.65 #AFAFAF', '.85 #ECECEC', '1 #949494']
 WALL = {
-    'flat': (['0 #F3F4F6', '1 #F3F4F6'], EDGE),
-    'soft-clay': (['0 #CDD3DA', '.5 #DCE0E5', '1 #B7BEC7'], None),
-    'matte-ceramic': (['0 #D9DEE3', '.5 #E9ECEF', '1 #BFC6CE'], None),
-    'satin-metal': (['0 #868E98', '.3 #DADEE2', '.7 #B3B9C1', '1 #7A828C'], '#7E8690'),
-    'mirror-chrome': (_METAL, '#4E565F'),
-    'liquid-chrome': (_METAL, '#4E565F'),
-    'glossy-enamel': (['0 #94A0AD', '.35 #CDD4DC', '1 #8792A0'], '#7F8894'),
-    'silver-glass': (['0 #A6A6A6', '.3 #EFEFEF', '.7 #F7F7F7', '1 #A6A6A6'], '#676767'),
-    'frosted-glass': (['0 #FFFFFF .55', '.5 #FFFFFF .3', '1 #DDE2E8 .5'], '#8C96A2'),
-    'liquid-glass': (['0 #FFFFFF .5', '.5 #FFFFFF .1', '1 #9AA5B1 .35'], '#6F7A87'),
+    'flat': (['0 #F4F4F4', '1 #F4F4F4'], EDGE),
+    'soft-clay': (['0 #D2D2D2', '.5 #E0E0E0', '1 #BDBDBD'], None),
+    'matte-ceramic': (['0 #DDDDDD', '.5 #ECECEC', '1 #C5C5C5'], None),
+    'satin-metal': (['0 #8D8D8D', '.3 #DDDDDD', '.7 #B8B8B8', '1 #818181'], '#858585'),
+    'soft-polished-metal': (_SOFT, '#818181'),
+    'mirror-chrome': (_METAL, '#555555'),
+    'liquid-chrome': (_SOFT, '#818181'),
+    'glossy-enamel': (['0 #B0B0B0', '.35 #E6E6E6~', '1 #A4A4A4'], '#878787'),
+    'silver-glass': (['0 #8E8E8E~', '.3 #EFEFEF', '.7 #F7F7F7', '1 #8E8E8E~'], '#676767'),
+    'frosted-glass': (['0 #FFFFFF .55', '.5 #FFFFFF .3', '1 #CFCFCF~ .6'], '#959595'),
+    'liquid-glass': (['0 #FFFFFF .5', '.5 #FFFFFF .1', '1 #A4A4A4~ .45'], '#797979'),
 }
 
 
@@ -420,13 +474,14 @@ def plate(doc, material, shape, t, *, backdrop=None, shadow=True):
     cx, cy = shape.x + shape.w / 2, shape.y + shape.h / 2
     sweep = shape.d(r) + low.d(r) + f'M{f(cx - half)} {f(cy)}H{f(cx + half)}v{f(t)}H{f(cx - half)}Z'
     stops, line = WALL[material]
+    doc.family = FAMILY.get(material)
     out = f'<g data-material="{material}">'
     if shadow:
         k = doc.mode['edge_k']
         out += _shadow(doc, low.d(r), shape.s * .10, shape.s * .09, .2 * k) + _shadow(doc, low.d(r), shape.s * .02, shape.s * .02, .18 * k)
     out += (f'<path d="{sweep}" fill="url(#{doc.grad(stops, x2=1, y2=0)})"'
             + (f' stroke="{line}" stroke-width=".9" stroke-opacity=".7"' if line else '') + '/></g>')
-    doc.add(out)
+    doc.add(doc.paint(out))
     surface(doc, material, shape, backdrop=backdrop, shadow=False)
 
 
@@ -461,9 +516,9 @@ FONT = 'Inter, "Noto Sans", "Helvetica Neue", Arial, sans-serif'
 ACCENT, ACCENT_INK = '#80C5FF', '#1C4B70'
 # Per scene and family: (dominant, complement). Text, icons, charts and connectors stay flat.
 ASSIGN = {
-    'architecture': {'matte': ('matte-ceramic', 'soft-clay'), 'polished': ('glossy-enamel', 'mirror-chrome'),
+    'architecture': {'matte': ('matte-ceramic', 'soft-clay'), 'polished': ('glossy-enamel', 'soft-polished-metal'),
                      'glassy': ('silver-glass', 'frosted-glass')},
-    'slide': {'matte': ('satin-metal', 'matte-ceramic'), 'polished': ('liquid-chrome', 'glossy-enamel'),
+    'slide': {'matte': ('satin-metal', 'matte-ceramic'), 'polished': ('soft-polished-metal', 'glossy-enamel'),
               'glassy': ('liquid-glass', 'silver-glass')},
 }
 
@@ -482,11 +537,11 @@ def arrow_marker(doc):
                     f'markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="{doc.ink}"/></marker>')
 
 
-def atlas(contrast='balanced', background='studio', intensity=1.0):
-    """Controlled test: every preset on the same ground (Clean Studio) over the same trace."""
+def atlas(contrast='balanced', background='haze', intensity=1.0, tint_strength=TINT_STRENGTH):
+    """Controlled test: every preset on the same ground over the same trace."""
     doc = Doc(1536, 1000, 'Matter Design material atlas',
               'Nine material presets in three families, plus Flat. The same short trace runs under every tile.',
-              contrast=contrast, background=background, intensity=intensity)
+              contrast=contrast, background=background, intensity=intensity, tint_strength=tint_strength)
     tiles = [(40 + col * 496 + 36, 160 + row * 250) for col in range(3) for row in range(3)]
     scene = backdrop(doc, ''.join(f'M{x - 30} {y + 150}L{x + 230} {y + 70}' for x, y in tiles))
     for col, (family, mats) in enumerate(FAMILIES.items()):
@@ -599,13 +654,13 @@ def _object(doc, kind, material, x, y, w, h, scene):
     return _icon(kind, x + w / 2, y + h / 2)
 
 
-def architecture(family, contrast='sharp', background='haze', intensity=1.0):
+def architecture(family, contrast='sharp', background='haze', intensity=1.0, tint_strength=TINT_STRENGTH):
     dominant, complement = ASSIGN['architecture'][family]
     doc = Doc(1460, 620, 'Streaming inference path',
               'Camera and IMU feed Sync on the device. Sync sends 30 Hz input to the Encoder on the edge node; features go to the '
               'Model, detections to the Planner, commands back to the Actuator and logs to the Telemetry store. '
               'The Model registry sends weights to the Model on the dashed path. Illustrative system.',
-              contrast=contrast, background=background, intensity=intensity)
+              contrast=contrast, background=background, intensity=intensity, tint_strength=tint_strength)
     arrow_marker(doc)
     # Parents: quiet secondary-surface plates with a hairline; they recede behind every object.
     pw = f(doc.mode['parent_w'])
@@ -644,12 +699,12 @@ SLIDE_KPIS = (('clock', '8 ms', 'per frame'), ('wave', '30 Hz', 'input rate'), (
 SLIDE_BARS = (('Cloud round trip', 42), ('Edge CPU', 21), ('Edge NPU', 8))  # milliseconds per frame
 
 
-def slide(family, contrast='balanced', background='haze', intensity=1.0):
+def slide(family, contrast='balanced', background='haze', intensity=1.0, tint_strength=TINT_STRENGTH):
     dominant, complement = ASSIGN['slide'][family]
     doc = Doc(1600, 900, 'Edge inference in 8 ms',
               'An inference module beside three figures: 8 ms per frame, 30 Hz input rate, 4 W power budget. A bar chart of '
               'latency per frame in milliseconds: cloud round trip 42, edge CPU 21, edge NPU 8. Illustrative numbers.',
-              contrast=contrast, background=background, intensity=intensity)
+              contrast=contrast, background=background, intensity=intensity, tint_strength=tint_strength)
     pads = [(x, y, 332, y) for x in (72, 592) for y in (488, 520, 552)]  # traces into the lower plate
     scene = backdrop(doc, ''.join(f'M{a} {b}L{c} {e}' for a, b, c, e in pads),
                      under=''.join(f'<circle cx="{a}" cy="{b}" r="9" fill="#66737F"/>' for a, b, _, _ in pads))
@@ -682,21 +737,21 @@ BOARD = (  # id, label, value; illustrative
     ('sensor', 'Camera', '30 Hz input'), ('inference', 'Edge NPU', '8 ms per frame'), ('output', 'Detections', '12 per frame'))
 
 
-def board(background='haze', dark=False, contrast='balanced', intensity=1.0):
-    """Production composition: one pipeline told with three semantic objects. Matte Ceramic carries the
-    page; Mirror Chrome marks the one object that matters; the data path and numbers stay flat."""
+def board(background='haze', dark=False, contrast='balanced', intensity=1.0, tint_strength=TINT_STRENGTH):
+    """Identity composition: one pipeline told with three semantic objects, one per family. A porcelain
+    camera, a Soft Polished Metal module and Silver Glass cards; the data path and numbers stay flat."""
     doc = Doc(1600, 900, 'From camera to detections in 8 ms',
               'A camera sends 30 Hz input to an edge NPU module, which returns 12 detections per frame in 8 ms. Illustrative numbers.',
-              contrast=contrast, background=background, intensity=intensity, dark=dark)
+              contrast=contrast, background=background, intensity=intensity, dark=dark, tint_strength=tint_strength)
     arrow_marker(doc)
     scene = backdrop(doc)
     doc.add('<g id="surface-sensor">')
     surface(doc, 'matte-ceramic', Shape(150, 408, 260, 176, r=48), backdrop=scene)
     surface(doc, 'matte-ceramic', Shape(222, 438, 116, 116, r=58), backdrop=scene, shadow=False)
     doc.add('</g><g id="surface-inference">')
-    slabs(doc, 'mirror-chrome', 800, 410, 380, backdrop=scene)
+    slabs(doc, 'soft-polished-metal', 800, 410, 380, backdrop=scene)
     doc.add('</g><g id="surface-output">')
-    stack(doc, 'matte-ceramic', Shape(1182, 432, 220, 160, r=32), 3, 34, -30, backdrop=scene)
+    stack(doc, 'silver-glass', Shape(1182, 432, 220, 160, r=32), 3, 34, -30, backdrop=scene)
     doc.add('</g>')
     doc.add(f'<g id="objects-ink">{lens(280, 496, 44)}{on_slab(800, 410, die(0, 0, 106))}'
             f'<g transform="translate(1292 512) scale(2.2) translate(-14 -14)">{_icon("target", 14, 14)}</g></g>')
@@ -712,16 +767,16 @@ def board(background='haze', dark=False, contrast='balanced', intensity=1.0):
     return doc.svg()
 
 
-def render_all(contrast=None, background=None, intensity=1.0):
+def render_all(contrast=None, background=None, intensity=1.0, tint_strength=TINT_STRENGTH):
     """Every regression render as {file stem: svg}."""
     bg = background or 'haze'
-    out = {'atlas': atlas(contrast or 'balanced', background or 'studio', intensity)}
+    out = {'atlas': atlas(contrast or 'balanced', bg, intensity, tint_strength)}
     for family in FAMILIES:
-        out[f'architecture-{family}'] = architecture(family, contrast or 'sharp', bg, intensity)
-        out[f'slide-{family}'] = slide(family, contrast or 'balanced', bg, intensity)
+        out[f'architecture-{family}'] = architecture(family, contrast or 'sharp', bg, intensity, tint_strength)
+        out[f'slide-{family}'] = slide(family, contrast or 'balanced', bg, intensity, tint_strength)
     for mode in BACKGROUNDS:
-        out[f'board-{mode}'] = board(mode, False, contrast or 'balanced', intensity)
-    out['board-haze-dark'] = board('haze', True, contrast or 'balanced', intensity)
+        out[f'board-{mode}'] = board(mode, False, contrast or 'balanced', intensity, tint_strength)
+    out['board-haze-dark'] = board('haze', True, contrast or 'balanced', intensity, tint_strength)
     return out
 
 
@@ -735,9 +790,11 @@ if __name__ == '__main__':
     parser.add_argument('--contrast', choices=MODES, help='override information contrast without changing the finish')
     parser.add_argument('--background', choices=BACKGROUNDS, help='override the background mode of the atlas and scenes')
     parser.add_argument('--intensity', type=float, default=1.0, help='atmosphere strength, 0 to 1')
+    parser.add_argument('--tint-strength', type=float, default=TINT_STRENGTH,
+                        help='signature material tint, 0 (monochrome) to 1; default %(default)s')
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    for stem, svg in render_all(args.contrast, args.background, args.intensity).items():
+    for stem, svg in render_all(args.contrast, args.background, args.intensity, args.tint_strength).items():
         path = args.output_dir / f'{stem}.svg'
         path.write_text(svg, encoding='utf-8')
         if args.png:

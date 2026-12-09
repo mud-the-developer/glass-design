@@ -136,10 +136,10 @@
 
 <script>
   // Role to material, per family. The DOM, copy, values and layout are the same in all three.
-  // A mirror cannot carry type, so buttons take the dominant material and chrome stays on the switch thumbs.
+  // Reflective metal cannot carry type, so buttons take the dominant material and polished metal stays on the switch thumbs.
   const families = {
     matte: { dominant: 'matte-ceramic', complement: 'soft-clay' },
-    polished: { dominant: 'glossy-enamel', complement: 'mirror-chrome' },
+    polished: { dominant: 'glossy-enamel', complement: 'soft-polished-metal' },
     glassy: { dominant: 'silver-glass', complement: 'frosted-glass' },
   };
   const params = new URLSearchParams(location.search);
@@ -147,11 +147,13 @@
   const contrast = params.get('contrast');
   const root = document.documentElement;
   root.dataset.contrast = ['soft', 'balanced', 'sharp'].includes(contrast) ? contrast : 'sharp';
-  // Background mode, theme and atmosphere strength are independent of family and contrast.
+  // Background mode, theme, atmosphere strength and material tint strength are independent of family and contrast.
   root.dataset.background = ['haze', 'silk', 'studio'].includes(params.get('background')) ? params.get('background') : 'haze';
   if (params.get('theme') === 'dark') root.dataset.theme = 'dark';
   const intensity = parseFloat(params.get('intensity'));
   if (intensity >= 0 && intensity <= 1) root.style.setProperty('--m-intensity', intensity);
+  const tint = parseFloat(params.get('tint-strength'));
+  if (tint >= 0 && tint <= 1) root.style.setProperty('--m-tint-strength', tint);
   for (const el of document.querySelectorAll('[data-role]')) el.classList.add('m', 'm-' + family[el.dataset.role]);
   const batch = document.querySelector('#batch');
   batch.oninput = () => { document.querySelector('output[for="batch"]').value = batch.value; };

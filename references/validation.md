@@ -28,28 +28,47 @@ For raster glass, blur calibration and same-size comparison with a supplied targ
 
 All content is illustrative. `tools/matter_svg.py` writes every SVG scene; `ASSIGN` in it gives the dominant and complement per scene and family.
 
-**Controlled material test.** The [atlas](../examples/matter/atlas.png) draws the nine presets with identical geometry over the same trace, plus a Flat tile, on Clean Studio, so only the material changes.
+**Controlled material test.** The [atlas](../examples/matter/atlas.png) draws the nine presets with identical geometry and lighting over the same trace, plus a Flat tile, on Diffuse Haze, so only the material changes. The [tint comparison](../examples/matter/atlas-tints.png) shows it twice: tint strength 0 (monochrome) on the left, the default 0.5 on the right.
 
-**Background test.** The [board](../examples/matter/board.png) is one production composition, Matte Ceramic with a focal Mirror Chrome module, rendered as `board-haze`, `board-silk`, `board-studio` and `board-haze-dark`. Judge each on material visibility, depth, contrast, interference with the information, smoothness of the fields and readability at small size.
+**Background test.** The [board](../examples/matter/board.png) is one production composition, a Matte Ceramic camera, a focal Soft Polished Metal module and Silver Glass cards, rendered as `board-haze`, `board-silk`, `board-studio` and `board-haze-dark`. Judge each on material visibility, depth, contrast, interference with the information, smoothness of the fields and readability at small size.
 
 **Production tests.** Each scene holds content, layout, palette, type and geometry fixed and changes only the materials.
 
 | Scene | Renderer | Matte | Polished | Glassy |
 |---|---|---|---|---|
-| [Architecture diagram](../examples/matter/architecture.png) | SVG | Matte Ceramic, focal Soft Clay | Glossy Enamel, focal Mirror Chrome | Silver Glass, focal Frosted Glass |
-| [Technology slide](../examples/matter/slide.png) | SVG | Satin Metal module, tiles Matte Ceramic | Liquid Chrome module, tiles Glossy Enamel | Liquid Glass module, tiles Silver Glass |
-| [App interface](../examples/matter/app.png) | HTML and CSS | Matte Ceramic, switch thumbs Soft Clay | Glossy Enamel, switch thumbs Mirror Chrome | Silver Glass, switch thumbs Frosted Glass |
+| [Architecture diagram](../examples/matter/architecture.png) | SVG | Matte Ceramic, focal Soft Clay | Glossy Enamel, focal Soft Polished Metal | Silver Glass, focal Frosted Glass |
+| [Technology slide](../examples/matter/slide.png) | SVG | Satin Metal module, tiles Matte Ceramic | Soft Polished Metal module, tiles Glossy Enamel | Liquid Glass module, tiles Silver Glass |
+| [App interface](../examples/matter/app.png) | HTML and CSS | Matte Ceramic, switch thumbs Soft Clay | Glossy Enamel, switch thumbs Soft Polished Metal | Silver Glass, switch thumbs Frosted Glass |
 
 Rebuild and test:
 
 ```sh
 python3 tools/matter_svg.py --output-dir examples/matter --png      # atlas, architecture-*, slide-*, board-*; --png needs rsvg-convert
 python3 tools/matter_svg.py --output-dir /tmp/matter --background silk --intensity .6 --contrast sharp   # override axes; boards keep their named background
+python3 tools/matter_svg.py --output-dir /tmp/matter-mono --tint-strength 0   # the monochrome fallback
 uv run --with pytest --with pillow --with numpy --with python-pptx python -m pytest -q tests
 chromium --headless --window-size=1440,720 --screenshot=app-matte.png "file://$PWD/examples/matter/app.html?family=matte"
 ```
 
 Then open the renders and apply the table above. The tests cover structure only; they cannot judge appearance.
+
+## Results of the localized tint refinement
+
+Recorded after the signature tints, Soft Polished Metal and the brighter four-tone Diffuse Haze. Same renderers and font as below.
+
+**Measured**
+
+- At tint strength 0 every color inside a material is a pure gray (R = G = B). At the default 0.5, Matte is unchanged; every added Polished color is warm (R > G > B) and every added Glassy color is cool (B > G > R), each within 56 levels of channel spread; body and shade colors are shared with the neutral render.
+- With material groups removed, the board is identical at strength 0, 0.5 and 1; a caller's body color is not shifted.
+- Rendered contrast, same method as below: minimum primary text **11.61:1**, secondary text **6.72:1**, connectors **6.57:1**.
+- Liquid Chrome's darkest face region rose from about L* 13 to about L* 42; the Silver Glass lateral rim fell from about L* 68 to L* 52.
+
+**Qualitative, from looking at the renders**
+
+- Ceramic, clay and enamel read white. Polished metal reads silver, with warmth only in the broad highlight, edge highlights and floor bounce. Glass faces read neutral, with ice blue in rims, lips and inner shade.
+- In grayscale and at about one third size the nine presets remain distinct by behavior: the trace is hidden by opaque materials and Silver Glass, softened by Frosted Glass, and shown and stepped by Liquid Glass.
+- The haze canvas now shows a perceptible light-to-depth drift from top-left to bottom-right; label rows stay on near-base tone.
+- Limits: at 1.0 the Polished highlight is clearly warm, so stay near the default unless the brief asks for it. On axonometric slabs the warm band covers much of the top face. Small Glossy Enamel tiles can read faintly cream at their lower edge. CSS approximates the SVG layers with gradients and inset shadows; it is close, not identical. The 32 px switch thumbs show only a light and a gray sweep.
 
 ## Results of the visual system refinement
 
@@ -65,20 +84,20 @@ Recorded after the background system, the rebuilt materials and the 2.5D objects
 - Slide bar lengths stay proportional to 42, 21 and 8; the slide uses two type sizes (56 and 26), the diagram two (22 and 18); no render uses more than three.
 - In Noto Sans no text box leaves the canvas or overlaps another; node labels sit beside their object and touch no node; edge labels touch no node.
 - With the background group removed, the board is identical under Diffuse Haze, Silk Gradient and Clean Studio and at intensity 0.3 and 1. Every background group holds only gradient-filled rectangles: no filter, no noise.
-- Rendered contrast at full intensity over the 11 renders plus the board in soft and sharp, light and dark (solid ink pixels against the same render without the text or connector): minimum primary text **11.61:1** (target ≥ 7:1), secondary text **6.73:1** (≥ 4.5:1), connectors **6.51:1** (≥ 3:1). The Flat chart outline against Atmospheric Depth at full strength computes to **3.07:1** (≥ 3:1) in soft and balanced, 6.0:1 in sharp.
+- Rendered contrast at full intensity over the 11 renders plus the board in soft and sharp, light and dark (solid ink pixels against the same render without the text or connector): minimum primary text 11.61:1 (target ≥ 7:1), secondary text 6.73:1 (≥ 4.5:1), connectors 6.51:1 (≥ 3:1) before the tint refinement; current values are above. The Flat chart outline against the old Atmospheric Depth `#D1D5DB` computed to 3.07:1; it sits on its own white plate.
 - Smoothness of the 1600 × 900 board in 8-bit: along the four edges of Haze, Silk and dark Haze the largest step between neighbouring pixels is 1 level (2 at one point), and the widest band of one level is 52 to 218 px. That is the floor of an 8-bit gradient; no band edge is visible at 100% in the light theme, and the dark theme is the first place to look.
 - Information contrast is separated from material contrast: modes tune connector weight, Flat chart/table borders, subtle parent hairlines and contact-shadow crispness without forcing uniform thick dark outlines onto sculpted material surfaces.
 - Pictures First: every architecture node is an object with a crisp vector icon outside every material group, filter and clip.
-- Interface, in Chromium: `backdrop-filter` is `blur(10px)` on Frosted Glass; `?theme=dark&intensity=0.4` gives canvas ink `#F3F4F6` on the canvas and `#17191C` on surfaces; at 375 px wide no horizontal overflow; `prefers-contrast: more` drops `backdrop-filter` and the atmosphere and adds an outline; `@media print` gives a white page, dark ink and no atmosphere. No label sits on chrome.
-- Read path for a Silver Glass diagram: `SKILL.md` (6,756 B) + `glassy.md` (8,411 B) = 15,167 B; add `backgrounds.md` (4,854 B) only when the background is being designed. Bytes divided by four is only a token estimate, not a measured model cost.
+- Interface, in Chromium (before the tint refinement, when Frosted Glass used `blur(10px)`; it is now 14 px): `?theme=dark&intensity=0.4` gives canvas ink `#F3F4F6` on the canvas and `#17191C` on surfaces; at 375 px wide no horizontal overflow; `prefers-contrast: more` drops `backdrop-filter` and the atmosphere and adds an outline; `@media print` gives a white page, dark ink and no atmosphere. No label sits on reflective metal.
+- Read path for a Silver Glass diagram: `SKILL.md` (7,190 B) + `glassy.md` (9,064 B) = 16,254 B; add `backgrounds.md` (5,099 B) only when the background is being designed. Bytes divided by four is only a token estimate, not a measured model cost.
 - `tools/matter_svg.py` writes the atlas and ten scenes as SVG and PNG in about 5 s on the authoring workstation.
 
 **Qualitative, from looking at the renders**
 
-- Against the reference target (haze ground, ceramic, chrome and glass specimens, a sensor to inference to output row): the board has the same quiet low-frequency ground, one focal floating two-plate module, plain objects beside it and two type sizes. It is flatter than the reference: the camera is a tile with a lens, not a modelled body, and chrome is a painted reflection, not a traced one.
+- Against the reference target (haze ground, ceramic, metal and glass specimens, a sensor to inference to output row): the board has the same quiet low-frequency ground, one focal floating two-plate module, plain objects beside it and two type sizes. It is flatter than the reference: the camera is a tile with a lens, not a modelled body, and the metal is a painted reflection, not a traced one.
 - Families are distinct at a glance without labels in the atlas, diagram, slide and interface: Matte through diffuse volume and contact shadows, Polished through one coherent reflection, Glassy through rims and what shows through.
-- Mirror Chrome and Liquid Chrome share one reflection and differ by silhouette and curve amplitude only. Chrome detail lines blur below about 110 px; the 32 px switch thumbs show only the dark sweep.
-- Silver Glass keeps the face, rim and outline of `examples/blocks.svg`. As a thin axonometric plate it reads close to brushed metal.
+- Soft Polished Metal and Liquid Chrome now differ in reflection as well as silhouette: one broad diagonal light against one fold that follows the form.
+- Silver Glass keeps the face and outline of `examples/blocks.svg`; its rim is now wider and darker at the sides. As a thin axonometric plate it still reads close to metal.
 - Frosted Glass softens the line behind it in the atlas and shows the lower plate through the upper one; where nothing lies behind it, it is as light as Matte Ceramic. Liquid Glass steps a line at the lip.
 - Glossy Enamel suits objects and controls; on the large interface panel the softbox reflection crosses the heading area and reads heavy.
 - Grayscale and reduced-contrast (`+level 10%,90%`) versions of `architecture-glassy` and `slide-polished` keep hierarchy, group boundaries, labels, arrowheads and the dashed path legible.

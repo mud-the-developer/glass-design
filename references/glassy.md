@@ -2,6 +2,8 @@
 
 Glass is defined by what it does to the scene behind it. Follow one background feature through the surface: **Silver Glass** hides it, **Frosted Glass** spreads it, **Liquid Glass** bends it at the rim. Lowering a rectangle's opacity does none of these. Tint alone is not glass.
 
+The family is **neutral glass with cool optical edges**. The central face stays neutral and, where it transmits, translucent. A restrained ice blue appears only where glass is optically thick: lateral rims, curved boundaries, inner contours and internal shade. It is never a blue fill, and at tint strength 0 the family is pure gray: see [palettes](palettes.md#signature-tints).
+
 ![Material atlas: the Glassy column shows Silver Glass, Frosted Glass and Liquid Glass over the same trace.](../examples/matter/atlas.png)
 
 ## The three presets
@@ -12,9 +14,9 @@ Lengths are fractions of the shorter side **s**; shadow opacities are for Balanc
 |---|---|---|---|
 | Roughness | Medium on a back-silvered pane: a broad, soft face with no image in it. | High on the surface: the scene behind is diffused. | Near zero: clear and wet. |
 | Metallicity | A silver backing behind the glass, read as neutral near-white. The face is not chrome. | None. | None. |
-| Optical transmission | None in print; at most 15% in the raster preset. Safe over anything. | High for broad color and light, none for fine detail. Physical: scattering. Drawn as: a blurred, clipped copy of the clean scene (0.03 s, at least 3 px) under a light veil, white 46% to 24%. | Highest. Physical: refraction. Drawn as: the clean scene scaled 1.04 in the centre, so it reads magnified. |
-| Specular reflection | None on the face. No stripe, no hot spot over a label. | One broad, weak inner glow (white, 70%, blur 0.03 s). | Two short white strokes on the lit top-left corner and its opposite; the rest of the perimeter stays quiet. |
-| Edge lighting | **The signature:** an inset 1.6 px rim that is bright at the top (`#FFFFFF`, `#F4F4F4` at 12%) and bottom (`#EDEDED` at 89%, `#FBFBFB`) and `#A6A6A6` along the sides (36 to 64%), separate from the functional outline `#676767` at 1.15 px. The outline is the same in every contrast mode. | 1.6 px rim, white at the top and bottom, `#8C96A2` at mid-height, plus a hairline `#6E7884` at 50%. | Double contour where the lip meets the centre (`#6F7A87` at 45% and white at 80%). Outer rim lit at the top-left and bottom-right corners, `#7E8996` between. Inner shade on the far side (0.05 s, 22%). |
+| Optical transmission | None in print; at most 15% in the raster preset. Safe over anything. | High for broad color and light, none for fine detail. Physical: scattering. Drawn as: a blurred, clipped copy of the clean scene (0.045 s, at least 3 px) under a light veil, white 46% to 24%. | Highest. Physical: refraction. Drawn as: the clean scene scaled 1.04 in the centre, so it reads magnified. |
+| Specular reflection | None on the face. No stripe, no hot spot over a label. | One broad, weak inner glow (white, 70%, blur 0.02 s) offset toward the light, over a cool internal shade around the edge (50%, blur 0.035 s). | Two short white strokes on the lit top-left corner and its opposite; the rest of the perimeter stays quiet. |
+| Edge lighting | **The signature:** a 2.2 px rim inset 1.6 px that is bright at the top (`#FFFFFF`, `#F4F4F4` at 12%) and bottom (`#EDEDED` at 89%, `#FBFBFB`) and dark (`#7C7C7C`, cool at default strength) along the sides (34 to 66%), separate from the functional outline `#676767` at 1.15 px. A faint cool internal shade (0.07 s, 42%) marks where the pane thickens. The outline is the same in every contrast mode. | 1.6 px rim, white at the top and bottom, cool gray at mid-height, plus a gray hairline at 50%. | Double contour where the lip meets the centre (cool gray at 55% and white at 80%). The lip itself is cool at its middle. Outer rim lit at the top-left and bottom-right corners, cool gray between. Inner shade on the far side (0.05 s, 22%). |
 | Geometry and curvature | Flat pane. Radius 0.18 s. | Flat pane with a soft edge. Radius 0.22 s. | Convex lens with a rounded lip 0.075 s wide (at least 4 px). Radius 0.26 s. |
 | Surface texture | None. | None. Grain is not a substitute for diffusion. | None. |
 | Shadow behavior | None. It is a pane, not an object on paper. | Soft ambient shadow (0.045 s, 12%). | Soft cast (0.06 s, 14%). A colored caustic is out of scope. |
@@ -44,7 +46,7 @@ Working example: [measurement diagram](../examples/blocks.svg). In grayscale, gr
 
 ## The turned edge
 
-Glass plates are thin. On a plate with thickness (`plate()`, `slabs()`; tones in `WALL`), Silver Glass turns as an opaque band in its rim colors (`#A6A6A6` at both ends, `#F7F7F7` between) with the `#676767` contour. Frosted and Liquid Glass turn as translucent white bands with a gray contour, and in `slabs()` and `stack()` each upper plate samples the scene plus the plates beneath, so the lower plate shows through the upper one.
+Glass plates are thin. On a plate with thickness (`plate()`, `slabs()`; tones in `WALL`), Silver Glass turns as an opaque band in its rim colors (dark and cool at both ends, `#F7F7F7` between) with the `#676767` contour. Frosted and Liquid Glass turn as translucent white bands that end cool, with a gray contour, and in `slabs()` and `stack()` each upper plate samples the scene plus the plates beneath, so the lower plate shows through the upper one.
 
 ## Build it
 

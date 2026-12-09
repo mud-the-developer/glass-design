@@ -4,7 +4,9 @@
 
 One portable design skill. Layout and information come first; each surface then gets the material its role needs, or none. Matte is the foundation, and Polished and Glassy are added where content and hierarchy call for them. This repository was previously named `glass-design`; its Silver Glass look is preserved as a preset of the Glassy family.
 
-![Nine presets in three families: Soft Clay, Matte Ceramic, Satin Metal; Mirror Chrome, Liquid Chrome, Glossy Enamel; Silver Glass, Frosted Glass, Liquid Glass. Flat is the tenth, material-free option.](examples/matter/atlas.png)
+![Nine presets in three families, shown monochrome and with the default signature tints: Soft Clay, Matte Ceramic, Satin Metal; Soft Polished Metal, Liquid Chrome, Glossy Enamel; Silver Glass, Frosted Glass, Liquid Glass. Flat is the tenth, material-free option.](examples/matter/atlas-tints.png)
+
+White porcelain, silver metal with warm reflections, neutral glass with cool optical edges: each family's color comes from its light, never from paint. `--tint-strength 0` (or `--m-tint-strength: 0`) is the fully monochrome fallback.
 
 ## Same content, three families
 
@@ -22,8 +24,8 @@ How they were checked, and what was measured: [validation](references/validation
 ## Read, then build
 
 - Start with [the skill](SKILL.md). It loads a family file only when you draw that family: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md); plus [composition](references/composition.md), [backgrounds](references/backgrounds.md) and [palettes](references/palettes.md).
-- **SVG:** `python3 tools/matter_svg.py --output-dir /tmp/matter --png` rebuilds the atlas and scenes (standard library; `--png` needs `rsvg-convert`). `--background haze|silk|studio` overrides the background of the atlas, architecture and slide scenes (each board is named after its mode); `--intensity 0..1` applies to every scene. Import `surface`, `plate`, `slabs`, `stack`, `Shape` and `Doc` to draw your own.
-- **HTML:** link [matter.css](assets/matter.css) and add `class="m m-matte-ceramic"` (or any preset) to a container. Set `data-background="haze|silk|studio"`, optionally `data-theme="dark"` and `--m-intensity`, on the canvas element.
+- **SVG:** `python3 tools/matter_svg.py --output-dir /tmp/matter --png` rebuilds the atlas and scenes (standard library; `--png` needs `rsvg-convert`). `--background haze|silk|studio` overrides the background of the atlas, architecture and slide scenes (each board is named after its mode); `--intensity 0..1` and `--tint-strength 0..1` apply to every scene. Import `surface`, `plate`, `slabs`, `stack`, `Shape` and `Doc` to draw your own.
+- **HTML:** link [matter.css](assets/matter.css) and add `class="m m-matte-ceramic"` (or any preset) to a container. Set `data-background="haze|silk|studio"`, optionally `data-theme="dark"`, `--m-intensity` and `--m-tint-strength`, on the canvas element.
 
 ### Glass studies from the original skill
 
@@ -61,6 +63,6 @@ For an explicit legacy invocation, install the entry **next to** `matter-design`
 )
 ```
 
-The entry has no rules of its own: it sends the agent to `matter-design` with Silver Glass as the default material, and maps Plain to Flat and Optical Glass to Liquid Glass. The raster preset key `optical` in `references/presets.json` is now `liquid`.
+The entry has no rules of its own: it sends the agent to `matter-design` with Silver Glass as the default material, and maps Plain to Flat and Optical Glass to Liquid Glass. Silver Glass now has a wider, darker lateral rim and a cool edge; tint strength 0 removes the color but not the new rim. The raster preset key `optical` in `references/presets.json` is now `liquid`.
 
-Example requests: “Make this measurement diagram readable at print size.” “Restyle the dashboard; the controls should feel physical.” “Give this launch slide one chrome hero object.” “Match the refraction in this icon on the actual hero background.”
+Example requests: “Make this measurement diagram readable at print size.” “Restyle the dashboard; the controls should feel physical.” “Give this launch slide one polished metal hero object.” “Match the refraction in this icon on the actual hero background.”

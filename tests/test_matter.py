@@ -21,7 +21,7 @@ def parse(svg):
 def content(root):
     """The scene with every material surface, definition and background removed: what must not change between families."""
     root = ET.fromstring(ET.tostring(root))
-    for key in ('data-background', 'data-theme'):
+    for key in ('data-background', 'data-theme', 'data-tint'):
         root.attrib.pop(key, None)
     for parent in list(root.iter()):
         for child in list(parent):
@@ -245,6 +245,49 @@ class SvgTests(unittest.TestCase):
         self.assertEqual({el.get('fill') for el in dark.iter(SVG + 'text')}, {m.DARK['ink'], m.DARK['muted']})
         self.assertEqual({el.get('fill') for el in light.iter(SVG + 'text')}, {m.LIGHT['ink'], m.LIGHT['muted']})
 
+    def test_tint_lives_in_light_and_optics_and_strength_zero_is_monochrome(self):
+        def colours(material, strength, **kw):
+            doc = m.Doc(200, 200, 't', 'd', background='studio', tint_strength=strength)
+            m.plate(doc, material, m.Shape(20, 20, 160, 140), 12)
+            m.surface(doc, material, m.Shape(20, 20, 160, 140), **kw)
+            markup = ''.join(doc.defs + doc.body)
+            self.assertNotIn('~', markup)
+            # The body: the silhouette fill, or the stops of the gradient it points to.
+            body = re.search(r'data-silhouette="1" d="[^"]*" fill="([^"]*)"', markup)[1]
+            if body.startswith('url('):
+                body = re.search(rf'<linearGradient id="{body[5:-1]}"[^>]*>(.*?)</linearGradient>', markup)[1]
+            bodies[material, strength] = body
+            return {tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in re.findall('#[0-9A-F]{6}', markup)}
+
+        bodies = {}
+
+        for material, family in m.FAMILY.items():
+            with self.subTest(material):
+                neutral, default = colours(material, 0), colours(material, m.TINT_STRENGTH)
+                self.assertFalse([c for c in neutral if len(set(c)) > 1])  # the monochrome fallback is pure grey
+                added = default - neutral
+                if family == 'matte':
+                    self.assertFalse(added)
+                    continue
+                self.assertTrue(added)
+                colours(material, 1)
+                self.assertEqual(bodies[material, 1], bodies[material, 0])  # the body is never recoloured
+                for r, g, b in added:
+                    self.assertTrue(r > g > b if family == 'polished' else b > g > r, (r, g, b))
+                    self.assertLessEqual(max(r, g, b) - min(r, g, b), 56)  # restrained at the default
+        # Same lightness, no clipped channel, clamped strength; a caller's body colour is never touched.
+        for family in m.TINTS:
+            for grey in ('#000000', '#7C7C7C', '#FFFFFF'):
+                out = [int(m.tinted(grey, family, 1)[i:i + 2], 16) for i in (1, 3, 5)]
+                self.assertLessEqual(max(out), 255)
+                if grey != '#FFFFFF':  # white cannot keep its lightness once a channel must drop
+                    self.assertAlmostEqual(.2126 * out[0] + .7152 * out[1] + .0722 * out[2], int(grey[1:3], 16), delta=1.5)
+        self.assertEqual(m.tinted('#7C7C7C', 'matte', 1), '#7C7C7C')
+        self.assertIn((0x33, 0x66, 0xCC), colours('glossy-enamel', 1, tint='#3366CC'))
+        self.assertEqual(m.board(tint_strength=9), m.board(tint_strength=1))
+        self.assertEqual(content(parse(m.board(tint_strength=0))), content(self.renders['board-haze']))
+        self.assertNotEqual(*(re.sub(r' data-tint="[^"]*"', '', m.board(tint_strength=s)) for s in (0, .5)))
+
 
 def slug(heading):
     return re.sub(r'\s', '-', re.sub(r'[^\w\s-]', '', heading.strip().lower()))
@@ -321,7 +364,7 @@ class DocTests(unittest.TestCase):
             self.assertIn(key, data, path)
 
     def test_neutral_palette_tokens_match_across_code_css_and_docs(self):
-        tokens = ('#F6F7F8', '#E8EBEF', '#D1D5DB', '#FFFFFF', '#F3F4F6', '#C3C8CF', '#707780', '#454A52', '#17191C')
+        tokens = ('#FAFBFC', '#F0F2F5', '#E4E8ED', '#D7DDE4', '#FFFFFF', '#F3F4F6', '#C3C8CF', '#707780', '#454A52', '#17191C')
         code = (ROOT / 'tools' / 'matter_svg.py').read_text(encoding='utf-8').upper()
         css = (ROOT / 'assets' / 'matter.css').read_text(encoding='utf-8').upper()
         docs = (ROOT / 'references' / 'palettes.md').read_text(encoding='utf-8').upper()

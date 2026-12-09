@@ -38,7 +38,7 @@ Rules:
 - Three levels of hierarchy: a quiet background and parents; distinguishable functional components; selectively expressive focal objects.
 - Material follows hierarchy: the more important the object, the more material it may carry. Never the reverse.
 - Matched roles get matched finishes, also across the pages of a deck.
-- Any pairing is allowed, across families too. Quiet pairs: Matte Ceramic with Soft Clay; Matte Ceramic with Silver Glass. Contrast pairs: Matte Ceramic with Mirror Chrome; Glossy Enamel with Liquid Chrome; Frosted Glass with Liquid Glass; Satin Metal with Glossy Enamel.
+- Any pairing is allowed, across families too. Quiet pairs: Matte Ceramic with Soft Clay; Matte Ceramic with Silver Glass. Contrast pairs: Matte Ceramic with Soft Polished Metal; Glossy Enamel with Liquid Chrome; Frosted Glass with Liquid Glass; Satin Metal with Glossy Enamel.
 - If the content gives no reason for a material, leave it Flat. A whole page may stay Flat.
 - If an optional material competes with the content, compare the same layout with only that face Flat and keep the clearer one. A material the user asked for is repaired, not silently removed.
 
@@ -50,7 +50,7 @@ Recommendations, not rules. An explicit request or an approved project baseline 
 |---|---|
 | Scientific figures, technical architectures | Matte Ceramic, Soft Clay, Silver Glass |
 | App interfaces, dashboards | Matte Ceramic, Frosted Glass, Satin Metal |
-| Hardware, industrial visuals | Satin Metal, Mirror Chrome, Glossy Enamel |
+| Hardware, industrial visuals | Satin Metal, Soft Polished Metal, Glossy Enamel |
 | Presentations, branding | Matte Ceramic, Liquid Chrome, Liquid Glass |
 | Charts, data visualization | Flat with selective accents |
 

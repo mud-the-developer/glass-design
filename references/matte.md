@@ -14,25 +14,25 @@ Lengths are fractions of the shorter side **s** of the surface; shadow opacities
 | Metallicity | None. | None. | Full, neutral steel. Never colored: a tinted metal reads as paint. |
 | Optical transmission | None. | None. | None. |
 | Specular reflection | None. | None. | Broad horizontal bands, lightest at 18% and darkest at 80% of the height. No hot spot. |
-| Edge lighting | Inner light on the lit side (white, 90%, 0.10 s wide, blur 0.045 s) and inner shade on the far side (`#7E8996`, 28%, blur 0.05 s). No outline. | Inner light on the upper left (white, 95%, blur 0.02 s) and shade gathering on the lower right (`#7D8794`, 26%, blur 0.05 s). A light hairline `#A9B0B9` at 45%, never a dark outline. | 1.2 px inset rim, white at the top to `#646C76` at the bottom: a machined chamfer. Outline `#7E8690` at 70%. |
-| Geometry and curvature | Cushioned. Radius 0.30 s; rounded, but less inflated than a pillow. | Solid slab. Radius 0.24 s; the face is flat. | Precise plate. Radius 0.16 s; flat face. |
+| Edge lighting | Inner light on the lit side (white, 90%, 0.10 s wide, blur 0.045 s) and inner shade on the far side (gray, 28%, blur 0.05 s). A faint hairline at 40% so the silhouette does not wash out. | Inner light on the upper left (white, 95%, blur 0.02 s) and gray ambient occlusion gathering on the lower right (26%, blur 0.05 s). A precise mid-gray hairline at 55%, 0.8 px: thin, never a dark outline. | 1.2 px inset rim, white at the top to dark gray at the bottom: a machined chamfer. Gray outline at 70%. |
+| Geometry and curvature | Cushioned and low-density. Radius 0.36 s; rounded, but less inflated than a pillow. | Dense, fired slab with a precise edge. Radius 0.22 s; the face is flat. | Precise plate. Radius 0.16 s; flat face. |
 | Surface texture | None. Do not add grain. | None. | Fine horizontal brushing at 22%, clipped to the face. Omitted below 48 px. |
 | Shadow behavior | Three: a white lift toward the light (offset −0.03 s, −0.035 s, 90%), a soft cast away from it (0.035 s, 0.065 s, 17%) and a faint contact (10%). Needs a mid-light ground to show. | Broad and soft: an ambient cast (0.07 s down, blur 0.07 s, 14%) plus a contact shadow (0.012 s, 16%). | A short cast (0.045 s, 18%) plus a tight contact (0.01 s, 24%). Heavier than ceramic: metal sits firmly. |
 | Thickness and depth | Thick and soft, like a pressed pad. | Opaque and solid; a few pixels of lift. | Thin, dense plate. |
 
-Faces: Soft Clay `#EEF0F3`, `#E3E6EA` 55%, `#D3D8DE` on the diagonal; Matte Ceramic `#FFFFFF`, `#F8F9FA` 55%, `#E9ECEF` from the upper left down; Satin Metal `#D9DDE1`, `#F1F3F5` 18%, `#C9CED4` 48%, `#B3B9C1` 80%, `#D0D4D9`.
+The family is **porcelain white**: faces are white to light neutral gray, shading is neutral and diffuse, and Matte takes no family tint at any strength. Clay and ceramic differ by behavior, not color: clay is softer, rounder and lighter in density with two-sided inner light; ceramic is whiter and denser, with a tighter radius, a precise edge and occlusion on the far side only. Exact stops are the recipes in `tools/matter_svg.py`.
 
 ## When each one earns its place
 
 - **Matte Ceramic** is the default dominant material: nodes in a diagram, objects that hold numbers, panels in an interface. It needs its broad shadow and the shade on its far edge; without them it is white on white and disappears on a light canvas.
-- **Soft Clay** marks the thing to touch or the one focal node. It is the loudest matte: use it on few, large shapes. Its white lift needs a mid-tone ground such as Atmospheric Base `#E8EBEF`; on Clean Studio or white, choose ceramic.
+- **Soft Clay** marks the thing to touch or the one focal node. It is the loudest matte: use it on few, large shapes. Its white lift needs a ground with some tone, such as the haze and depth fields of Diffuse Haze; on Clean Studio or white, choose ceramic.
 - **Satin Metal** says "this is a physical part": a device, a chassis, a control knob. Keep labels beside it or on an inset plate; brushing under small type lowers contrast.
 
-A project color may tint ceramic or clay (replace the face fill, keep the edge and shadow). Do not tint Satin Metal.
+A project color may replace the face fill of ceramic or clay (keep the edge and shadow). Do not color Satin Metal. This is the caller's color; the family itself has no tint.
 
 ## The turned edge
 
-A plate with thickness (`plate()`, `slabs()` in the tool) shows its edge as a band below the face, shaded left to right (`WALL`). Ceramic and clay are opaque and solid: a light band (ceramic `#D9DEE3`, `#E9ECEF`, `#BFC6CE`; clay a shade darker) with no contour line. Satin Metal turns like a machined edge, dark at both ends with a light middle (`#868E98` to `#DADEE2`), and keeps its `#7E8690` contour.
+A plate with thickness (`plate()`, `slabs()` in the tool) shows its edge as a band below the face, shaded left to right (neutral grays; exact stops in `WALL`). Ceramic and clay are opaque and solid: a light band (clay a shade darker) with no contour line. Satin Metal turns like a machined edge, dark at both ends with a light middle, and keeps its gray contour.
 
 ## Build it
 

@@ -36,6 +36,7 @@ Ask only when a wrong guess would change the deliverable; otherwise choose, proc
 - Information contrast is separate from material contrast. On the composite: at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and boundaries**. Use darker ink, not thick dark outlines on sculpted surfaces. Contrast mode: Balanced by default, Soft for expressive work, Sharp for scientific diagrams and dense interfaces.
 - Three levels: a quiet background and parents; distinguishable functional components; selectively expressive focal objects. Put a stable opaque plate under text where the ground varies.
 - White, neutral gray and silver. One or two accents, each with a meaning; a project palette or brand is kept as given.
+- **Signature tints** are material temperature, not accents: Matte is porcelain white, Polished is silver with champagne reflected light, Glassy is neutral with ice-blue optical edges. The color sits only in light, edges and thick regions, never as a fill. One strength setting, subtle by default; 0 is the monochrome fallback for publication, print and brand palettes. See [palettes](references/palettes.md).
 - **Pictures First**: draw semantic objects, not identical rounded cards. A camera body with a lens, a floating two-plate module with a die, fanned cards for a registry, stacked platters for storage, icon tiles.
 - **Minimal 2.5D**: orthographic or subtle axonometric views, shallow depth, soft local contact shadows. No photoreal hardware, thick platforms, dramatic perspective, toy look, heavy bevels or glows.
 - Two type sizes, three at most. Charts stay flat and precise.
@@ -50,7 +51,7 @@ Three modes: **Diffuse Haze** (default; a base tone and broad overlapping light 
 | Family | Presets | Light does this | Use it for |
 |---|---|---|---|
 | **Matte** | Soft Clay, Matte Ceramic, Satin Metal | Scatters. No reflection, no view through. | The base of most work: nodes, panels, parts. Safe under text. |
-| **Polished** | Mirror Chrome, Liquid Chrome, Glossy Enamel | Reflects a bright window and a dark room. | The object to look at: a control, device, bezel or hero. No type on chrome. |
+| **Polished** | Soft Polished Metal, Liquid Chrome, Glossy Enamel | Reflects a broad soft light; mid-gray shade, no black bands. | The object to look at: a control, device, bezel or hero. No type on metal. |
 | **Glassy** | Silver Glass, Frosted Glass, Liquid Glass | Hides, diffuses or bends the scene behind. | Quiet technical blocks (Silver); layers over a scene (Frosted); a lens or hero (Liquid). |
 | Flat | no material | Nothing. | Charts, tables, long text, parents, anything with no reason for a material. |
 

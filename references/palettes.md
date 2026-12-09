@@ -8,9 +8,10 @@ The canvas is a background mode with its own construction, intensity and dark th
 
 | Token | Light | Dark canvas | Use |
 |---|---|---|---|
-| Atmospheric Highlight | `#F6F7F8` | `#30353C` | Light fields; the Clean Studio canvas in light |
-| Atmospheric Base | `#E8EBEF` | `#1D2024` | Base tone of the canvas; Clean Studio in dark |
-| Atmospheric Depth | `#D1D5DB` | `#111316` | Shade fields |
+| Atmospheric Highlight | `#FAFBFC` | `#30353C` | Light fields; the Clean Studio canvas in light |
+| Atmospheric Base | `#F0F2F5` | `#1D2024` | Base tone of the canvas; Clean Studio in dark |
+| Atmospheric Haze | `#E4E8ED` | `#191B1F` | Mid fields between light and shade |
+| Atmospheric Depth | `#D7DDE4` | `#111316` | Shade fields |
 | Primary Surface | `#FFFFFF` | unchanged | Chart, text plate, foremost face |
 | Secondary Surface | `#F3F4F6` | `#2A2E34` | Parent, quiet group or inset |
 | Material Depth | `#C3C8CF` | `#4A515A` | Parent hairline, contact tone, nonfunctional separators |
@@ -21,6 +22,22 @@ The canvas is a background mode with its own construction, intensity and dark th
 **Contrast modes.** Balanced is the default. Separate information contrast from material contrast: modes tune connector weight, Flat/chart structural frames, subtle parent hairlines and material contact-shadow crispness — never wrap every sculpted surface in a uniform thick dark outline. Soft uses lighter structural hairlines for expressive compositions; Sharp strengthens connectors, Flat technical frames and material contact shadows for diagrams and dense interfaces. Never soften essential ink. Control roughness, light direction/intensity, canvas luminance, structural edge and information contrast separately. A change of mode does not change the material, geometry, type size or data.
 
 Matte: diffuse lighting, tactile volume and controlled contact shadows without hard dark wireframes. Polished: one calm painted studio reflection, labels beside the object, no stacked borders or bevel bands. Glassy: optical depth, controlled transmission, darker lateral rims and crisp upper/lower highlights; keep a fine functional edge separate from the optical rim and put a stable plate under labels on changing backgrounds.
+
+## Signature tints
+
+Each family has a color temperature that comes from how the material handles light. It is not paint and not an accent.
+
+| Family | Identity | Where the color sits | Where it never sits |
+|---|---|---|---|
+| Matte | Porcelain white | Nowhere: white faces, neutral diffuse shading, gray ambient occlusion | - |
+| Polished | Silver with champagne reflected light | Broad reflected light, edge highlights, floor bounce, the highlight of a turned edge | Body, shaded regions, outlines |
+| Glassy | Neutral glass with ice-blue optics | Lateral rims, optical edges, inner contours, thick regions and internal shade | The central face |
+
+- **Layers.** Every material is built from separate layers: base surface, diffuse shading, specular reflection, localized tint, edge highlights, optical thickness or transmission, contact shadow. Only the reflection, edge and thickness layers carry the tint.
+- **Strength.** One setting from 0 to 1, default 0.5: `Doc(tint_strength=)`, `--tint-strength` on the command line, `--m-tint-strength` in CSS. Raising it warms or cools the same layers; it never recolors a body.
+- **Monochrome fallback.** Strength 0 gives pure neutral grays. Use it for scientific publication, print and any brand palette the tint would compete with. Print and `forced-colors` styles are monochrome regardless.
+- **Not an accent.** Tints carry no meaning. Project color mappings, data encodings and interaction states keep their own colors, and a caller's body color (`tint=`, `--m-tint`) is never shifted.
+- A material must stay recognizable in grayscale by its surface behavior: opaque materials hide a line behind them, Frosted Glass diffuses it, Liquid Glass shows and bends it.
 
 ## Accents
 
@@ -47,7 +64,7 @@ The ten pairs sit at OKLCH lightness 0.80, so the two fills weigh the same on a 
 
 ## Color and material
 
-- **Matte**: Ceramic and Clay take a tint as the face color; keep the tint light enough for dark ink, or switch the ink to white and check contrast.
-- **Polished**: only Glossy Enamel takes color. Chrome stays neutral; its reflections are white, gray and near-black.
-- **Glassy**: Silver Glass stays neutral. Frosted and Liquid Glass show the color behind them; that is the scene, not a new accent. An accent control under clear glass keeps its meaning.
+- **Matte**: Ceramic and Clay take a project color as the face color; keep it light enough for dark ink, or switch the ink to white and check contrast. Matte has no family tint.
+- **Polished**: only Glossy Enamel takes a body color. Metal bodies stay neutral gray; the champagne temperature is in reflected light only.
+- **Glassy**: glass bodies stay neutral; the ice-blue temperature is in edges and thick regions only. Frosted and Liquid Glass show the color behind them; that is the scene, not a new accent. An accent control under clear glass keeps its meaning.
 - Excluded everywhere: prism, iridescent, holographic and rainbow effects, neon glows, and chromatic fringes at glass edges.
