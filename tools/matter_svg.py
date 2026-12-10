@@ -471,11 +471,11 @@ def stack(doc, material, shape, layers=2, dx=0, dy=0, *, backdrop=None):
 
 # The turned edge of a plate, per material: left-to-right tones, and the contour colour if it has one.
 _METAL = ['0 #202020', '.18 #969696', '.42 #F7F7F7', '.6 #626262', '.82 #ECECEC', '1 #202020']
-_SOFT = ['0 #949494', '.2 #CDCDCD', '.45 #F7F7F7~', '.65 #AFAFAF', '.85 #ECECEC', '1 #949494']
+_SOFT = ['0 #9A9A9A', '.22 #CFCFCF', '.44 #C4C4C4', '.5 #FFFFFF~', '.56 #B9B9B9', '.85 #E8E8E8', '1 #9A9A9A']
 WALL = {
     'flat': (['0 #F4F4F4', '1 #F4F4F4'], EDGE),
-    'soft-clay': (['0 #D2D2D2', '.5 #E0E0E0', '1 #BDBDBD'], None),
-    'matte-ceramic': (['0 #DDDDDD', '.5 #ECECEC', '1 #C5C5C5'], None),
+    'soft-clay': (['0 #E4E4E4', '.4 #DEDEDE', '.6 #CECECE', '1 #C2C2C2'], None),  # diffuse: lit left, shaded right
+    'matte-ceramic': (['0 #EFEFEF', '.4 #E9E9E9', '.6 #D9D9D9', '1 #CDCDCD'], None),
     'satin-metal': (['0 #8D8D8D', '.3 #DDDDDD', '.7 #B8B8B8', '1 #818181'], '#858585'),
     'soft-polished-metal': (_SOFT, '#818181'),
     'mirror-chrome': (_METAL, '#555555'),
@@ -483,7 +483,7 @@ WALL = {
     'glossy-enamel': (['0 #B0B0B0', '.35 #E6E6E6~', '1 #A4A4A4'], '#878787'),
     'silver-glass': (['0 #8E8E8E~', '.3 #EFEFEF', '.7 #F7F7F7', '1 #8E8E8E~'], '#676767'),
     'frosted-glass': (['0 #FFFFFF .55', '.5 #FFFFFF .3', '1 #CFCFCF~ .6'], '#959595'),
-    'liquid-glass': (['0 #FFFFFF .5', '.5 #FFFFFF .1', '1 #A4A4A4~ .45'], '#797979'),
+    'liquid-glass': (['0 #8A8A8A~ .5', '.22 #FFFFFF .3', '.5 #FFFFFF .12', '.78 #FFFFFF .28', '1 #8A8A8A~ .55'], '#797979'),
 }
 
 
@@ -502,8 +502,10 @@ def plate(doc, material, shape, t, *, backdrop=None, shadow=True):
     if shadow:
         k = doc.mode['edge_k']
         out += _shadow(doc, low.d(r), shape.s * .10, shape.s * .09, .2 * k) + _shadow(doc, low.d(r), shape.s * .02, shape.s * .02, .18 * k)
-    out += (f'<path d="{sweep}" fill="url(#{doc.grad(stops, x2=1, y2=0)})"'
-            + (f' stroke="{line}" stroke-width=".9" stroke-opacity=".7"' if line else '') + '/></g>')
+    out += f'<path d="{sweep}" fill="url(#{doc.grad(stops, x2=1, y2=0)})"/>'
+    if line:  # the lower contour only: stroking the whole sweep would draw construction lines inside a glass edge
+        out += f'<path d="{low.d(r)}" fill="none" stroke="{line}" stroke-width=".9" stroke-opacity=".7"/>'
+    out += '</g>'
     doc.add(doc.paint(out))
     surface(doc, material, shape, backdrop=backdrop, shadow=False)
 
@@ -541,7 +543,7 @@ ACCENT, ACCENT_INK = '#80C5FF', '#1C4B70'
 ASSIGN = {
     'architecture': {'matte': ('matte-ceramic', 'soft-clay'), 'polished': ('glossy-enamel', 'soft-polished-metal'),
                      'glassy': ('silver-glass', 'frosted-glass')},
-    'slide': {'matte': ('satin-metal', 'matte-ceramic'), 'polished': ('soft-polished-metal', 'glossy-enamel'),
+    'slide': {'matte': ('matte-ceramic', 'soft-clay'), 'polished': ('soft-polished-metal', 'glossy-enamel'),
               'glassy': ('liquid-glass', 'silver-glass')},
 }
 
@@ -728,30 +730,34 @@ def slide(family, contrast='balanced', background='haze', intensity=1.0, tint_st
               'An inference module beside three figures: 8 ms per frame, 30 Hz input rate, 4 W power budget. A bar chart of '
               'latency per frame in milliseconds: cloud round trip 42, edge CPU 21, edge NPU 8. Illustrative numbers.',
               contrast=contrast, background=background, intensity=intensity, tint_strength=tint_strength)
-    pads = [(x, y, 332, y) for x in (72, 592) for y in (488, 520, 552)]  # traces into the lower plate
-    scene = backdrop(doc, ''.join(f'M{a} {b}L{c} {e}' for a, b, c, e in pads),
-                     under=''.join(f'<circle cx="{a}" cy="{b}" r="9" fill="#66737F"/>' for a, b, _, _ in pads))
-    slabs(doc, dominant, 332, 430, 400, backdrop=scene)
-    doc.add(f'<g id="die">{on_slab(332, 430, die(0, 0, 112))}</g>')
+    # Connectors plug into the lower plate and end at its outline (the x per row). They stay out of the
+    # scene glass samples, so no refracted copy of a connector can be mistaken for a second one.
+    scene = backdrop(doc)
+    doc.add('<g id="traces">' + ''.join(
+        f'<path d="M{72 if left else 592} {y}H{x if left else 664 - x}" stroke="#66737F" stroke-width="4"/>'
+        f'<circle cx="{72 if left else 592}" cy="{y}" r="9" fill="#66737F"/>'
+        for left in (True, False) for y, x in ((516, 156), (548, 134), (580, 148))) + '</g>')
+    slabs(doc, dominant, 332, 450, 440, backdrop=scene)
+    doc.add(f'<g id="die">{on_slab(332, 450, die(0, 0, 124))}</g>')
     for i, (icon, *_) in enumerate(SLIDE_KPIS):
         surface(doc, complement, Shape(676 + i * 296, 232, 72, 72, r=20), backdrop=scene)
-    fs, fw = doc.mode['flat_stroke'], f(doc.mode['flat_w'])
-    doc.add(f'<g id="chart"><rect x="664" y="450" width="864" height="378" rx="28" fill="{SURFACE}" stroke="{fs}" stroke-width="{fw}"/>')
-    for i, (_, ms) in enumerate(SLIDE_BARS):
+    fw = f(doc.mode['flat_w'])
+    doc.add(f'<g id="chart"><rect x="664" y="372" width="864" height="456" rx="28" fill="{SURFACE}" stroke="{HAIR}" stroke-width="{fw}"/>')
+    for i, (_, ms) in enumerate(SLIDE_BARS):  # flat bars; only the pale accent needs an outline to reach 3:1 on white
         last = i == len(SLIDE_BARS) - 1
-        doc.add(f'<rect x="950" y="{540 + i * 90}" width="{f(ms * 11)}" height="48" fill="{ACCENT if last else "#AEB5BD"}" '
-                f'stroke="{ACCENT_INK if last else "#5B6470"}" stroke-width="1.5"/>')
-    doc.add(f'<path d="M950 524V796" stroke="{INK}" stroke-width="{f(doc.mode["conn_w"])}"/></g>')
+        doc.add(f'<rect x="950" y="{480 + i * 112}" width="{f(ms * 11)}" height="52" '
+                + (f'fill="{ACCENT}" stroke="{ACCENT_INK}" stroke-width="1.5"/>' if last else 'fill="#8A929B"/>'))
+    doc.add(f'<path d="M950 462V774" stroke="{INK}" stroke-width="{f(doc.mode["conn_w"])}"/></g>')
     doc.add('<g id="kpi-icons">' + ''.join(_icon(icon, 712 + i * 296, 268) for i, (icon, *_) in enumerate(SLIDE_KPIS)) + '</g>')
     doc.add(f"<g font-family='{FONT}'>",
             text(72, 132, 'Edge inference in 8 ms', 56, weight=700, fill=doc.ink),
             text(72, 180, 'One module replaces the cloud round trip. Illustrative numbers.', 26, fill=doc.muted),
-            text(332, 716, 'Inference module', 26, anchor='middle', fill=doc.ink),
-            text(692, 502, 'Latency per frame, ms', 26, weight=600))
+            text(332, 752, 'Inference module', 26, anchor='middle', fill=doc.ink),
+            text(692, 428, 'Latency per frame, ms', 26, weight=600))
     for i, (_, value, label) in enumerate(SLIDE_KPIS):
         doc.add(text(764 + i * 296, 266, value, 56, weight=700, fill=doc.ink), text(764 + i * 296, 304, label, 26, fill=doc.muted))
     for i, (label, ms) in enumerate(SLIDE_BARS):
-        doc.add(text(692, 573 + i * 90, label, 26), text(950 + ms * 11 + 14, 573 + i * 90, ms, 26, weight=600))
+        doc.add(text(692, 515 + i * 112, label, 26), text(950 + ms * 11 + 14, 515 + i * 112, ms, 26, weight=600))
     doc.add('</g>')
     return doc.svg()
 

@@ -21,7 +21,7 @@
 <clipPath id="d16"><path d="M572.16 205H603.84C614.97 205 624 214.03 624 225.16V256.84C624 267.97 614.97 277 603.84 277H572.16C561.03 277 552 267.97 552 256.84V225.16C552 214.03 561.03 205 572.16 205Z" clip-rule="evenodd"/></clipPath>
 <filter id="d18" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7.5"/></filter>
 <filter id="d19" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.7"/></filter>
-<linearGradient id="d20" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D2D2D2"/><stop offset=".5" stop-color="#E0E0E0"/><stop offset="1" stop-color="#BDBDBD"/></linearGradient>
+<linearGradient id="d20" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E4E4E4"/><stop offset=".4" stop-color="#DEDEDE"/><stop offset=".6" stop-color="#CECECE"/><stop offset="1" stop-color="#C2C2C2"/></linearGradient>
 <clipPath id="d21"><path d="M837.58 234.06L890.42 261.54C897.92 265.44 897.92 271.76 890.42 275.66L890.42 275.66L837.58 303.14C830.08 307.04 817.92 307.04 810.42 303.14L810.42 303.14L757.58 275.66C750.08 271.76 750.08 265.44 757.58 261.54L757.58 261.54L810.42 234.06C817.92 230.16 830.08 230.16 837.58 234.06Z" clip-rule="evenodd"/></clipPath>
 <linearGradient id="d22" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F7"/><stop offset=".55" stop-color="#EEEEEE"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
 <filter id="d23" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.5"/></filter>

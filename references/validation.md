@@ -37,7 +37,7 @@ All content is illustrative. `tools/matter_svg.py` writes every SVG scene; `ASSI
 | Scene | Renderer | Matte | Polished | Glassy |
 |---|---|---|---|---|
 | [Architecture diagram](../examples/matter/architecture.png) | SVG | Matte Ceramic, focal Soft Clay | Glossy Enamel, focal Soft Polished Metal | Silver Glass, focal Frosted Glass |
-| [Technology slide](../examples/matter/slide.png) | SVG | Satin Metal module, tiles Matte Ceramic | Soft Polished Metal module, tiles Glossy Enamel | Liquid Glass module, tiles Silver Glass |
+| [Technology slide](../examples/matter/slide.png) | SVG | Matte Ceramic module, tiles Soft Clay | Soft Polished Metal module, tiles Glossy Enamel | Liquid Glass module, tiles Silver Glass |
 | [App interface](../examples/matter/app.png) | HTML and CSS | Matte Ceramic, switch thumbs Soft Clay | Glossy Enamel, switch thumbs Soft Polished Metal | Silver Glass, switch thumbs Frosted Glass |
 
 Rebuild and test:
