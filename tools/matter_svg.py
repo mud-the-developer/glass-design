@@ -155,16 +155,25 @@ class Doc:
         return self._def(('blur', sd), lambda i: f'<filter id="{i}" x="-60%" y="-60%" width="220%" height="220%">'
                                                  f'<feGaussianBlur stdDeviation="{sd}"/></filter>')
 
+    @staticmethod
+    def _stops(stops):
+        out = ''
+        for stop in stops:
+            o, c, *a = stop.split()
+            out += f'<stop offset="{o}" stop-color="{c}"' + (f' stop-opacity="{a[0]}"' if a else '') + '/>'
+        return out
+
     def grad(self, stops, x2=0, y2=1, x1=0, y1=0):
         """Stops: 'offset color [opacity]' strings; gradient spans the shape's bounding box."""
         stops = [' '.join([o, self.paint(c), *a]) for o, c, *a in map(str.split, stops)]
-        def make(i):
-            out = f'<linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'
-            for stop in stops:
-                o, c, *a = stop.split()
-                out += f'<stop offset="{o}" stop-color="{c}"' + (f' stop-opacity="{a[0]}"' if a else '') + '/>'
-            return out + '</linearGradient>'
-        return self._def(('grad', tuple(stops), x1, y1, x2, y2), make)
+        return self._def(('grad', tuple(stops), x1, y1, x2, y2), lambda i: (
+            f'<linearGradient id="{i}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{self._stops(stops)}</linearGradient>'))
+
+    def glow(self, stops, cx=.5, cy=.5, r=.7):
+        """A broad pool of light or shade inside a shape: a radial gradient over its bounding box."""
+        stops = [' '.join([o, self.paint(c), *a]) for o, c, *a in map(str.split, stops)]
+        return self._def(('glow', tuple(stops), cx, cy, r), lambda i: (
+            f'<radialGradient id="{i}" cx="{cx}" cy="{cy}" r="{r}">{self._stops(stops)}</radialGradient>'))
 
     def paint(self, markup):
         """Apply the tint strength to every colour of a material; at 1 the recipe is kept as authored."""
@@ -256,74 +265,90 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True, reli
     def contour(color, opacity):
         add(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{f(opacity)}" stroke-width="{hair}"/>')
 
+    def lune(sh, dx, dy, inset=0):
+        """With fill-rule evenodd and a clip to the shape: the sliver a copy moved by (dx, dy) leaves
+        uncovered. It hugs the contour on the side opposite the move and tapers with the curvature."""
+        return sh.d(r, inset) + sh.moved(dx, dy).d(r, inset)
+
+    fine = lambda v: f(max(.8, min(1.6, s * v)))  # an edge line that keeps its weight relative to the object
+
     if material == 'flat':
         body(tint and '@tint@' or SURFACE, f' stroke="{doc.mode["flat_stroke"]}" stroke-width="{f(doc.mode["flat_w"])}"')
 
     # ---- Matte: porcelain white. Light scatters; form reads from diffuse shade and a grounded shadow. ----
     elif material == 'matte-ceramic':
-        # Dense fired body: the whitest face, almost flat; occlusion gathers only on the far edges; a
-        # precise chamfer, lit toward the light and shaded away from it. No bright rim, no sheen.
+        # Dense fired porcelain: a white face under one broad pool of light, a narrow band of shade where
+        # the far edge turns away, and a fine lit chamfer on the near edge turn only. No sheen, no grain.
         clip = doc.clip(d)
-        cast(s * .06, s * .06, .15, dx=s * .02)
-        contact(.2)
-        body('@tint@' if tint else f"url(#{doc.grad(['0 #FFFFFF', '.6 #FBFBFA', '1 #F2F2F0'], x2=.6, y2=1)})")
+        cast(s * .06, s * .06, .14, dx=s * .02)
+        contact(.22)
+        body('@tint@' if tint else f"url(#{doc.grad(['0 #FDFDFC', '.5 #F9F9F8', '1 #F0F0EE'], x2=.6, y2=1)})")
+        pool = doc.glow([f'0 #FFFFFF {.25 if tint else .95}', '1 #FFFFFF 0'], .3, .22, .62)
+        add(f'<path d="{d}" fill="url(#{pool})"/>')
         if q:
-            add(_inner(doc, d, clip, '#A9AEB3', s * .07, s * .032, .42, dx=-s * .018, dy=-s * .024))
-        chamfer = doc.grad(['0 #FFFFFF .95', '.42 #FFFFFF 0', '.58 #A9AEB3 0', '1 #A9AEB3 .6'], x2=1, y2=1)
-        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{chamfer})" stroke-width="{f(max(1, s * .007))}"/>')
+            add(_inner(doc, d, clip, '#A9AEB3', s * .055, s * .026, .42, dx=-s * .015, dy=-s * .021))
+        chamfer = doc.grad(['0 #FFFFFF 1', '.3 #FFFFFF .7', '.44 #FFFFFF 0', '.62 #A9AEB3 0', '1 #A9AEB3 .5'], x2=1, y2=1)
+        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{chamfer})" stroke-width="{fine(.007)}"/>')
         contour('#8C9298', .7 * k)
 
     elif material == 'soft-clay':
-        # Unglazed white clay: rounder and softer than ceramic, lit on the near edge and shaded on the
-        # far one. Neutral, like the rest of the family. No outer white glow: it sits on its own shadow.
+        # Unglazed white clay: the same neutral white with a slower rolloff. Light and shade ease over a
+        # wide band and no edge is crisp. It sits on its own soft shadow; it does not glow.
         clip = doc.clip(d)
-        cast(s * .07, s * .065, .17, dx=s * .025)
-        contact(.14)
-        body('@tint@' if tint else f"url(#{doc.grad(['0 #FAFAF9', '.5 #F3F3F2', '1 #E7E8E8'], x2=1, y2=1)})")
+        cast(s * .07, s * .07, .15, dx=s * .025)
+        contact(.12)
+        body('@tint@' if tint else f"url(#{doc.grad(['0 #FAFAF9', '.5 #F4F4F3', '1 #E9EAEA'], x2=1, y2=1)})")
         if q:  # the pillowed form: planar clay is body and contour only
-            add(_inner(doc, d, clip, '#FFFFFF', s * .09, s * .035, .9, dx=s * .02, dy=s * .028))
-            add(_inner(doc, d, clip, '#A9AEB3', s * .09, s * .04, .5, dx=-s * .02, dy=-s * .028))
-        contour('#989CA0', .6 * k)
+            add(_inner(doc, d, clip, '#FFFFFF', s * .11, s * .05, .8, dx=s * .022, dy=s * .03))
+            add(_inner(doc, d, clip, '#A9AEB3', s * .12, s * .055, .44, dx=-s * .022, dy=-s * .03))
+        contour('#989CA0', .5 * k)
 
     elif material == 'satin-metal':
-        # The matte metal, from the same white palette: bead-blasted and anodised. One broad anisotropic
-        # band, faint brushing and a machined edge are the only metal cues. No warmth, no crisp specular.
+        # The matte metal, from the same white palette: bead-blasted and anodised. Its light is
+        # directional: one broad band, tighter than ceramic's falloff, brighter toward the light and
+        # fading along the grain. Brushing stays below the level of a visible pattern. No warmth.
         clip = doc.clip(d)
         cast(s * .045, s * .045, .18, dx=s * .01)
         contact(.24)
-        body(f"url(#{doc.grad(['0 #F1F2F2', '.2 #FAFAF9', '.55 #ECEDED', '.84 #DDDFE1', '1 #E7E8E9'])})")
+        body(f"url(#{doc.grad(['0 #ECEDED', '.14 #FBFBFA', '.3 #F0F1F1', '.6 #E6E7E8', '.86 #DBDDDF', '1 #E5E6E7'])})")
+        along = doc.grad(['0 #FFFFFF .3', '.5 #FFFFFF 0', '1 #A9AEB3 .2'], x2=1, y2=0)
+        add(f'<path d="{d}" fill="url(#{along})"/>')
         if s >= 48:
             add(f'<g clip-path="url(#{clip})"><rect x="{f(x)}" y="{f(y)}" width="{f(w)}" height="{f(h)}" '
-                f'fill="#FFFFFF" opacity=".16" filter="url(#{doc.brush()})"/></g>')
-        edge = doc.grad(['0 #FFFFFF .95', '.3 #FFFFFF .2', '.75 #7B8187 .2', '1 #7B8187 .7'])
-        add(f'<path d="{shape.d(r, .6)}" fill="none" stroke="url(#{edge})" stroke-width="1.2"/>')
+                f'fill="#FFFFFF" opacity=".1" filter="url(#{doc.brush()})"/></g>')
+        edge = doc.grad(['0 #FFFFFF 1', '.28 #FFFFFF .3', '.5 #FFFFFF 0', '.72 #7B8187 .15', '1 #7B8187 .6'], x2=.5, y2=1)
+        add(f'<path d="{shape.d(r, .6)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.006)}"/>')
         contour('#7F858B', .7)
 
     # ---- Polished: champagne silver. One painted studio: a warm lit field, a crisp edge, neutral shade. ----
     elif material == 'soft-polished-metal':
-        # The standard polished metal: bright silver. Above one curved boundary the face reflects a large
-        # light, silver-white with its peak inside the field and champagne gathering toward the boundary.
-        # A narrow specular line closes it. Below, neutral silver shade lifts to a pale floor bounce.
-        # Nothing on the face is darker than the shadow tone.
+        # The standard polished metal: one continuous studio reflection that follows the form. The upper
+        # face reflects a large light, silver-white with champagne gathering toward the horizon. The
+        # horizon runs level across the flat of the face and turns down where the face turns away at the
+        # sides; it is soft, not a cut. Below it neutral silver shade lifts to a pale floor bounce that
+        # hugs the lower contour. Crisp accents are few: a specular line on part of the horizon and a
+        # glint on the lit corner turn. Nothing on the face is darker than the shadow tone.
         clip = doc.clip(d)
         cast(s * .055, s * .05, .2, dx=s * .012)
         contact(.22)
-        body(f"url(#{doc.grad(['0 #B4B6BA', '.3 #A8AAAE', '.62 #C4C6C8', '1 #E9E9E8'], x1=.4, y1=.15, x2=.62, y2=1)})")
-        warm = doc.grad(['0 #EDEEEE', '.3 #FFFFFF', '.62 #F6F0E3', '1 #E6DBC5'], x1=.3, x2=.5)
-        floor = doc.grad(['0 #F3EEE2 .75', '1 #F3EEE2 .2'])
-        curve = f'M{P(-.1, .60)}C{P(.25, .59)} {P(.58, .42)} {P(1.1, .34)}'
-        low = f'M{P(-.1, .95)}C{P(.3, .94)} {P(.65, .85)} {P(1.1, .80)}'
+        body(f"url(#{doc.grad(['0 #B4B6BA', '.5 #A8AAAE', '.66 #B7B9BC', '.84 #D0D1D2', '1 #E4E4E2'])})")
+        dip, drop, hy = max(2, min(r * 1.4, w * .5)), max(1, min(r * .4, h * .12)), y + h * .5
+        horizon = (f'M{f(x - 2)} {f(hy + drop)}C{f(x + dip * .12)} {f(hy + drop * .2)} {f(x + dip * .5)} {f(hy)} {f(x + dip)} {f(hy)}'
+                   f'H{f(x + w - dip)}C{f(x + w - dip * .5)} {f(hy)} {f(x + w - dip * .12)} {f(hy + drop * .2)} {f(x + w + 2)} {f(hy + drop)}')
+        sky = doc.grad(['0 #EDEDEB', '.28 #FFFFFF', '.68 #F8F2E6', '1 #EADFCA'], x1=.38, x2=.5)
+        spec = doc.grad(['0 #FFFFFF 0', '.2 #FFFFFF 1', '.55 #FFFFFF .9', '.9 #FFFFFF 0'], x2=1, y2=0)
+        glint = doc.grad(['0 #FFFFFF 1', '.11 #FFFFFF 1', '.18 #FFFFFF 0'], x2=1, y2=1)
         add(f'<g clip-path="url(#{clip})">'
-            f'<path d="{low}V{f(y + h * 1.1)}H{f(x - w * .1)}Z" fill="url(#{floor})"/>'
-            f'<path d="{low}" fill="none" stroke="#FFFCF4" stroke-opacity=".8" stroke-width="{f(max(.8, s * .008))}"/>'
-            f'<path d="{curve}V{f(y - h * .1)}H{f(x - w * .1)}Z" fill="url(#{warm})"/>'
-            f'<path d="{curve}" fill="none" stroke="#FFFFFF" stroke-width="{f(max(.9, s * .014))}"/>'
-            f'<ellipse cx="{f(x + w * .26)}" cy="{f(y + h * .19)}" rx="{f(w * .07)}" ry="{f(h * .02)}" fill="#FFFFFF" '
-            f'transform="rotate(-20 {P(.26, .19)})" filter="url(#{doc.blur(s * .006)})"/></g>')
+            f'<path d="{lune(shape, 0, -s * .12)}" fill-rule="evenodd" fill="#ECECEA" opacity=".9" filter="url(#{doc.blur(s * .022)})"/>'
+            f'<path d="{horizon}H{f(x + w * 1.1)}V{f(y - h * .1)}H{f(x - w * .1)}V{f(hy + drop)}Z" fill="url(#{sky})" '
+            f'filter="url(#{doc.blur(s * .028)})"/>'
+            f'<path d="{horizon}" fill="none" stroke="url(#{spec})" stroke-width="{f(max(.9, s * .012))}"/>'
+            f'<path d="{shape.d(r, s * .055)}" fill="none" stroke="url(#{glint})" stroke-width="{f(max(1, s * .02))}" '
+            f'filter="url(#{doc.blur(s * .004)})"/></g>')
         if q:
-            add(_inner(doc, d, clip, '#7E8287', s * .03, s * .012, .35))
-        edge = doc.grad(['0 #FFFCF4 .95', '.3 #FFFFFF .45', '.55 #FFFFFF .1', '.8 #FFFFFF .45', '1 #FFFCF4 .9'], x2=1, y2=1)
-        add(f'<path d="{shape.d(r, .8)}" fill="none" stroke="url(#{edge})" stroke-width="{f(max(1, s * .008))}"/>')
+            add(_inner(doc, d, clip, '#7E8287', s * .035, s * .012, .4, dx=-s * .008, dy=-s * .012))
+        edge = doc.grad(['0 #FFFFFF 1', '.3 #FFFFFF .6', '.5 #FFFFFF .05', '.82 #FFFCF4 .25', '1 #FFFCF4 .75'], x2=1, y2=1)
+        add(f'<path d="{shape.d(r, .8)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.008)}"/>')
         contour('#777B80', .75)
 
     elif material == 'mirror-chrome':
@@ -354,33 +379,39 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True, reli
         add(f'<path d="{d}" fill="none" stroke="#5D5D5D" stroke-opacity=".65" stroke-width=".75"/>')
 
     elif material == 'liquid-chrome':
-        # The expressive polished metal: an organic silhouette whose light, champagne band, fold and
-        # glint all follow one wave. Contrast is capped: the fold is mid grey, never black.
+        # The expressive polished metal: an organic silhouette, and every reflection is cut from that
+        # contour, so the pattern flows with the shape. The outline lifted and moved toward the light
+        # gives the fold: a curved band of mid-grey shade across the lower body, with champagne above it,
+        # a specular line on it and light returning below it. Light gathers on the near side and a pale
+        # reflex runs inside the far edge. Contrast is capped: the fold is mid grey.
         blob = shape if shape.blob or shape.r is not None else Shape(x, y, w, h, blob=.16, seed=shape.seed)
         d = blob.d(r)
         clip = doc.clip(d)
-        cast(s * .06, s * .045, .26)
+        cast(s * .06, s * .045, .24)
         contact(.2)
-        body(f"url(#{doc.grad(['0 #FFFDF8', '.28 #E9E6DF', '.6 #B4B6BA', '1 #E4E4E2'], x2=.6, y2=1)})")
-        wave = lambda v: f'{P(-.1, v)}C{P(.25, v - .32)} {P(.45, v + .24)} {P(1.1, v - .22)}'
+        body(f"url(#{doc.grad(['0 #FBFAF7', '.4 #EFEDE8', '.78 #D3D5D7', '1 #DEDEDC'], x2=.5, y2=1)})")
+        at = lambda v: blob.moved(-s * .07, -h * v).d(r)  # the outline lifted: its lower arc flows with the contour
+        spec = doc.grad(['0 #FFFFFF 0', '.66 #FFFFFF 0', '.84 #FFFFFF 1', '1 #FFFFFF .9'])
+        sliver = lambda dx, dy, fill, op, sd: (f'<path d="{lune(blob, s * dx, s * dy)}" fill-rule="evenodd" fill="{fill}" '
+                                               f'opacity="{op}" filter="url(#{doc.blur(s * sd)})"/>')
         add(f'<g clip-path="url(#{clip})">'
-            f'<path d="M{wave(.64)}V{f(y + h * .60)}C{P(.45, 1.06)} {P(.25, .50)} {P(-.1, .82)}Z" fill="#8E9094" opacity=".78" '
-            f'filter="url(#{doc.blur(s * .012)})"/>'
-            f'<path d="M{wave(.42)}" fill="none" stroke="#EDE3CF" stroke-width="{f(s * .09)}" opacity=".95" filter="url(#{doc.blur(s * .02)})"/>'
-            f'<path d="M{wave(.30)}" fill="none" stroke="#FFFCF4" stroke-width="{f(s * .13)}" opacity=".98" filter="url(#{doc.blur(s * .012)})"/>'
-            f'<path d="M{wave(.875)}" fill="none" stroke="#FFFFFF" stroke-width="{f(max(.9, s * .012))}" opacity=".9"/>'
-            f'<path d="M{P(.05, .98)}C{P(.35, .78)} {P(.65, 1.02)} {P(.95, .80)}" fill="none" stroke="#F3EDDF" '
-            f'stroke-width="{f(s * .09)}" opacity=".9" filter="url(#{doc.blur(s * .022)})"/>'
-            f'<ellipse cx="{f(x + w * .30)}" cy="{f(y + h * .22)}" rx="{f(w * .085)}" ry="{f(h * .03)}" fill="#FFFFFF" '
-            f'transform="rotate(-18 {P(.30, .22)})" filter="url(#{doc.blur(s * .007)})"/></g>')
-        add(_inner(doc, d, clip, '#55595E', s * .05, s * .015, .38))
-        edge = doc.grad(['0 #FFFCF4 .92', '.5 #FFFFFF .12', '1 #FFFFFF .78'], x2=1, y2=1)
-        add(f'<path d="{blob.d(r, .7)}" fill="none" stroke="url(#{edge})" stroke-width="1.35"/>')
+            f'<path d="{d}{at(.38)}" fill-rule="evenodd" fill="#8E9195" opacity=".8" filter="url(#{doc.blur(s * .014)})"/>'
+            + f'<path d="{lune(blob, 0, -h * .17)}" fill-rule="evenodd" fill="#E6E6E4" opacity="0.85" filter="url(#{doc.blur(s * .045)})"/>'
+            + sliver(.1, .14, '#FFFFFF', .95, .03)
+            + f'<path d="{at(.38)}{at(.52)}" fill-rule="evenodd" fill="#EDE3CF" opacity=".9" filter="url(#{doc.blur(s * .03)})"/>'
+            + sliver(-.028, -.04, '#F6F1E6', .9, .009)
+            + f'<path d="{at(.38)}" fill="none" stroke="url(#{spec})" stroke-width="{f(max(.9, s * .012))}"/>'
+            f'<ellipse cx="{f(x + w * .30)}" cy="{f(y + h * .2)}" rx="{f(w * .075)}" ry="{f(h * .026)}" fill="#FFFFFF" '
+            f'transform="rotate(-18 {P(.30, .2)})" filter="url(#{doc.blur(s * .007)})"/></g>')
+        add(_inner(doc, d, clip, '#6A6E73', s * .04, s * .014, .28))
+        edge = doc.grad(['0 #FFFCF4 .95', '.45 #FFFFFF .1', '1 #FFFFFF .6'], x2=1, y2=1)
+        add(f'<path d="{blob.d(r, .7)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.008)}"/>')
         contour('#5F6368', .65)
 
     elif material == 'glossy-enamel':
-        # White lacquer under a clear coat. The body is neutral; the coat shows one small crisp softbox
-        # near the light, a thin lit top edge and a champagne bounce low down.
+        # White lacquer under a clear coat. The body is calm and neutral; the coat shows one compact
+        # highlight that takes its shape from the lit corner (broad along the top, a hairline down the
+        # side), a thin lit top edge and a champagne bounce that hugs the lower contour.
         clip = doc.clip(d)
         cast(s * .055, s * .05, .18, dx=s * .012)
         contact(.2)
@@ -391,57 +422,66 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True, reli
             body(f"url(#{doc.grad(['0 #F6F6F5', '.55 #F3F3F2', '1 #ECECEA'])})")
         if q:
             add(_inner(doc, d, clip, '#9EA2A7', s * .06, s * .03, .26, dx=-s * .014, dy=-s * .02))
+        add(f'<g clip-path="url(#{clip})"><path d="{lune(shape, 0, -s * .2)}" fill-rule="evenodd" fill="#EDE3CF" opacity=".8" '
+            f'filter="url(#{doc.blur(s * .04)})"/></g>')
         add(_inner(doc, d, clip, '#FFFFFF', s * .028, s * .008, .9, dy=s * .012))
-        box = Shape(x + w * .14, y + h * .11, w * .34, h * .10, r=h * .04)
-        sheen = doc.grad(['0 #FFFFFF 1', '1 #FFFFFF .55'])
-        bounce = doc.grad(['0 #EDE3CF 0', '1 #EDE3CF .9'])
-        add(f'<g clip-path="url(#{clip})"><path d="{box.d(box.r)}" fill="url(#{sheen})" filter="url(#{doc.blur(s * .004)})"/>'
-            f'<rect x="{f(x)}" y="{f(y + h * .68)}" width="{f(w)}" height="{f(h * .32)}" fill="url(#{bounce})" filter="url(#{doc.blur(s * .03)})"/></g>')
+        sheen = doc.grad(['0 #FFFFFF 1', '.15 #FFFFFF .95', '.24 #FFFFFF 0'], x2=1, y2=1)
+        add(f'<path d="{lune(shape, s * .014, s * .07, s * .06)}" fill-rule="evenodd" fill="url(#{sheen})" filter="url(#{doc.blur(s * .003)})"/>')
+        edge = doc.grad(['0 #FFFFFF .9', '.35 #FFFFFF 0', '.78 #FFFCF4 0', '1 #FFFCF4 .7'], x2=1, y2=1)
+        add(f'<path d="{shape.d(r, .8)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.007)}"/>')
         contour('#8A8D91', .65)
 
     # ---- Glassy: ice blue. A near-neutral centre; the colour gathers where the glass is thick. ----
     elif material == 'silver-glass':
-        # The glass-design signature: a pale silvered pane with darker cool lateral rims that fade
-        # inward, luminous upper and lower edges, one functional outline. A pane, not an object: no shadow.
-        face = doc.grad(['0 #FBFCFD', '.45 #F3F6F8', '.8 #E6ECF1', '1 #EEF2F6'])
-        a = min(.45, s * .16 / w)  # the lateral rim keeps its width on wide panes
-        side = doc.grad(['0 #8EA9BD .8', f'{a * .35:.4f} #B6CEDF .5', f'{a:.4f} #B6CEDF 0', f'{1 - a:.4f} #B6CEDF 0',
-                         f'{1 - a * .35:.4f} #B6CEDF .5', '1 #8EA9BD .8'], x2=1, y2=0)
+        # The glass-design signature: a pale silvered pane. Its density gathers at the lateral edges as
+        # slivers of the outline, fullest at mid height and gone at the corners, lighter on the lit side.
+        # The rim is bright along the top, brightest at the lit corner, with a quieter reflex below. One
+        # functional outline. A pane, not an object: no shadow.
+        clip = doc.clip(d)
+        face = doc.grad(['0 #FBFCFD', '.45 #F4F7F9', '.8 #E8EEF2', '1 #EFF3F6'])
+        a = min(s * .1, w * .22)  # the lateral rim keeps its width on wide panes
         rw = max(1.6, min(3, s * .014))
-        rim = doc.grad(['0 #FFFFFF', '.12 #F9FCFF', '.3 #7C9BB1', '.7 #7C9BB1', '.88 #F1F6FA', '1 #FFFFFF'])
-        glint = doc.grad(['0 #FFFFFF .95', '.14 #FFFFFF 0', '.86 #FFFFFF 0', '1 #FFFFFF .9'])
+        rim = doc.grad(['0 #FFFFFF', '.14 #F9FCFF', '.32 #7C9BB1', '.7 #7C9BB1', '.9 #E5EFF7', '1 #F9FCFF'])
+        lit = doc.grad(['0 #FFFFFF 1', '.2 #FFFFFF 0', '.84 #FFFFFF 0', '1 #FFFFFF .7'], x2=1, y2=1)
+        glint = doc.grad(['0 #FFFFFF .95', '.14 #FFFFFF 0', '.88 #FFFFFF 0', '1 #FFFFFF .75'])
         body(f'url(#{face})', ' stroke="#5F7C91" stroke-width="1.15"')
-        add(f'<path d="{d}" fill="url(#{side})"/>')
+        add(f'<g clip-path="url(#{clip})">'
+            f'<path d="{lune(shape, a, 0)}" fill-rule="evenodd" fill="#8EA9BD" opacity=".45" filter="url(#{doc.blur(a * .4)})"/>'
+            f'<path d="{lune(shape, -a, 0)}" fill-rule="evenodd" fill="#8EA9BD" opacity=".7" filter="url(#{doc.blur(a * .4)})"/></g>')
         if q:
-            add(_inner(doc, d, doc.clip(d), '#8EA9BD', s * .07, s * .035, .22))  # the pane thickens toward its edge
+            add(_inner(doc, d, clip, '#8EA9BD', s * .07, s * .035, .2))  # the pane thickens toward its edge
         add(f'<path d="{shape.d(r, rw * .5 + .6)}" fill="none" stroke="url(#{rim})" stroke-width="{f(rw)}"/>')
-        add(f'<path d="{shape.d(r, rw + 1.6)}" fill="none" stroke="url(#{glint})" stroke-width="1.1"/>')
+        add(f'<path d="{shape.d(r, rw * .5 + .6)}" fill="none" stroke="url(#{lit})" stroke-width="{f(rw)}"/>')
+        add(f'<path d="{shape.d(r, rw + 1.6)}" fill="none" stroke="url(#{glint})" stroke-width="{fine(.006)}"/>')
 
     elif material == 'frosted-glass':
-        # A sheet that scatters: the scene behind arrives softened under a cool-white veil. The lip is
-        # denser, lit toward the light and ice blue where it is thick.
+        # A sheet that scatters: the scene behind arrives softened, still legible as a shape, under a
+        # milky veil that is whitest toward the light. The lip is denser, lit toward the light and ice
+        # blue where it is thick. No grain.
         clip = doc.clip(d)
         lip = max(3, s * .045)
         cast(s * .045, s * .05, .12, dx=s * .01)
         contact(.1)
         if backdrop:
-            add(f'<g clip-path="url(#{clip})"><use href="#{backdrop}" xlink:href="#{backdrop}" filter="url(#{doc.blur(max(3, s * .045))})"/></g>')
-        veil = doc.grad(['0 #FFFFFF .7', '.6 #FBFDFF .5', '1 #E5EFF7 .55'] if backdrop else ['0 #FDFEFF', '1 #EAF2F8'])
+            add(f'<g clip-path="url(#{clip})"><use href="#{backdrop}" xlink:href="#{backdrop}" filter="url(#{doc.blur(max(2, s * .024))})"/></g>')
+        veil = doc.grad(['0 #FFFFFF .66', '.6 #FBFDFF .46', '1 #E5EFF7 .52'] if backdrop else ['0 #FDFEFF', '1 #EAF2F8'])
         body(f'url(#{veil})')
+        add(f"<path d=\"{d}\" fill=\"url(#{doc.glow(['0 #FFFFFF .5', '1 #FFFFFF 0'], .32, .26, .6)})\"/>")
         band = doc.grad(['0 #FFFFFF .7', '.45 #FFFFFF .12', '1 #8EA9BD .45'], x2=1, y2=1)
         seam = doc.grad(['0 #FFFFFF .85', '.5 #FFFFFF .1', '1 #7C9BB1 .5'], x2=1, y2=1)
         add(f'<path d="{d}{shape.d(r, lip)}" fill-rule="evenodd" fill="url(#{band})"/>')
-        add(f'<path d="{shape.d(r, lip)}" fill="none" stroke="url(#{seam})" stroke-width=".9"/>')
+        add(f'<path d="{shape.d(r, lip)}" fill="none" stroke="url(#{seam})" stroke-width="{fine(.0045)}"/>')
         if q:
             add(_inner(doc, d, clip, '#B6CEDF', s * .09, s * .04, .6))
         edge = doc.grad(['0 #FFFFFF 1', '.18 #FFFFFF .6', '.5 #8EA9BD .75', '.82 #FFFFFF .55', '1 #FFFFFF .95'])
-        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="1.6"/>')
+        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.008)}"/>')
         contour('#6F8798', .6 * k)
 
     elif material == 'liquid-glass':
-        # A clear, thick slab with a rounded lip. The flat centre shifts the scene and the lip compresses
-        # it, so a line steps at the lip. The lip is lit toward the light and ice blue away from it, and
-        # throws a soft caustic onto the far inner edge. No nested outlines.
+        # A clear, thick slab with a rounded lip. The flat centre transmits the scene where it is, so a
+        # path keeps its position; only the lip bends it, and a line kinks there and nowhere else. The
+        # lip is lit toward the light with one glint on the lit corner, ice blue away from the light,
+        # and throws a soft caustic onto the far inner edge. No nested outlines.
         clip = doc.clip(d)
         cx, cy = x + w / 2, y + h / 2
         lip = max(4, s * .09)
@@ -450,24 +490,24 @@ def surface(doc, material, shape, *, backdrop=None, tint=None, shadow=True, reli
         cast(s * .06, s * .05, .14, dx=s * .01)
         contact(.12)
         if backdrop:
-            def sample(scale, clip_id, shift=0, sd=0):
-                flt = f' filter="url(#{doc.blur(sd)})"' if sd else ''
-                return (f'<g clip-path="url(#{clip_id})"><use href="#{backdrop}" xlink:href="#{backdrop}" '
-                        f'transform="translate({f(cx)} {f(cy - shift)}) scale({scale}) translate({f(-cx)} {f(-cy)})"{flt}/></g>')
-            add(sample(1.05, clip, lip * .45))
-            add(sample(.82, ring, lip * .15, .5))
-            body('#E5EFF7', ' fill-opacity=".14"')
+            bend = f'{1 / (1 + lip * .5 / (math.hypot(w, h) / 2)):.3f}'  # the lip moves a line by at most half its own width
+            add(f'<g clip-path="url(#{clip})"><use href="#{backdrop}" xlink:href="#{backdrop}"/></g>'
+                f'<g clip-path="url(#{ring})"><use href="#{backdrop}" xlink:href="#{backdrop}" transform="translate({f(cx)} {f(cy)}) '
+                f'scale({bend}) translate({f(-cx)} {f(-cy)})" filter="url(#{doc.blur(.5)})"/></g>')
+            body('#E5EFF7', ' fill-opacity=".16"')
         else:
             body(f"url(#{doc.grad(['0 #F9FCFF', '1 #E5EFF7'])})")
-        lipfill = doc.grad(['0 #FFFFFF .4', '.5 #FFFFFF 0', '1 #8EA9BD .4'], x2=1, y2=1)
+        lipfill = doc.grad(['0 #FFFFFF .45', '.5 #FFFFFF 0', '1 #8EA9BD .38'], x2=1, y2=1)
         add(f'<path d="{d}{inn}" fill-rule="evenodd" fill="url(#{lipfill})"/>')
         add(_inner(doc, d, ring, '#FFFFFF', lip * .9, lip * .22, .95, dx=lip * .3, dy=lip * .4))
-        add(_inner(doc, d, ring, '#5F7C91', lip * .9, lip * .28, .5, dx=-lip * .3, dy=-lip * .4))
+        add(_inner(doc, d, ring, '#7C9BB1', lip * .9, lip * .28, .5, dx=-lip * .3, dy=-lip * .4))
         add(_inner(doc, inn, centre, '#FFFFFF', lip * .7, lip * .3, .75, dx=-lip * .2, dy=-lip * .28))
-        seam = doc.grad(['0 #7C9BB1 .55', '.5 #7C9BB1 .1', '1 #FFFFFF .75'], x2=1, y2=1)
-        add(f'<path d="{inn}" fill="none" stroke="url(#{seam})" stroke-width="1"/>')
+        seam = doc.grad(['0 #7C9BB1 .5', '.5 #7C9BB1 .1', '1 #FFFFFF .75'], x2=1, y2=1)
+        add(f'<path d="{inn}" fill="none" stroke="url(#{seam})" stroke-width="{fine(.005)}"/>')
+        glint = doc.grad(['0 #FFFFFF 1', '.12 #FFFFFF 1', '.2 #FFFFFF 0'], x2=1, y2=1)
+        add(f'<path d="{shape.d(r, lip * .42)}" fill="none" stroke="url(#{glint})" stroke-width="{f(max(.9, lip * .2))}"/>')
         edge = doc.grad(['0 #FFFFFF 1', '.22 #FFFFFF .55', '.5 #8EA9BD .7', '.78 #FFFFFF .5', '1 #FFFFFF .95'])
-        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="1.6"/>')
+        add(f'<path d="{shape.d(r, .9)}" fill="none" stroke="url(#{edge})" stroke-width="{fine(.008)}"/>')
         contour('#5F7C91', .6 * k)
 
     out.append('</g>')
@@ -595,11 +635,18 @@ def die(cx, cy, size, accent=True):
 
 
 def lens(cx, cy, rad):
-    """Camera optics: dark glass in a ring with one glint. Information, not material."""
+    """Camera optics: a dark barrel with a lit rim, a front element whose coating catches the light
+    along its curve, and one glint. Information, not material."""
+    def arc(rr, a0, a1):
+        return (f'M{f(cx + rr * math.cos(a0))} {f(cy + rr * math.sin(a0))}'
+                f'A{f(rr)} {f(rr)} 0 0 1 {f(cx + rr * math.cos(a1))} {f(cy + rr * math.sin(a1))}')
     return (f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(rad)}" fill="#1B1F24"/>'
-            f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(rad * .62)}" fill="#2C333C" stroke="#4A535E" stroke-width="1"/>'
+            f'<path d="{arc(rad * .9, 3.3, 5.0)}" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="{f(max(.8, rad * .05))}" stroke-linecap="round"/>'
+            f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(rad * .62)}" fill="#2C333C" stroke="#4A535E" stroke-width="{f(max(.8, rad * .045))}"/>'
+            f'<path d="{arc(rad * .44, 3.45, 4.65)}" fill="none" stroke="#9AA7B4" stroke-opacity=".6" stroke-width="{f(rad * .09)}" stroke-linecap="round"/>'
             f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(rad * .28)}" fill="#11141A"/>'
-            f'<circle cx="{f(cx - rad * .3)}" cy="{f(cy - rad * .32)}" r="{f(rad * .13)}" fill="#FFFFFF" fill-opacity=".85"/>')
+            f'<circle cx="{f(cx - rad * .3)}" cy="{f(cy - rad * .32)}" r="{f(rad * .12)}" fill="#FFFFFF" fill-opacity=".9"/>'
+            f'<circle cx="{f(cx + rad * .27)}" cy="{f(cy + rad * .29)}" r="{f(rad * .05)}" fill="#FFFFFF" fill-opacity=".3"/>')
 
 # ---- Semantic objects: geometry follows meaning; the material is a parameter. ----
 OBJECTS = ('tile', 'disc', 'capsule', 'plate', 'processor', 'camera', 'sensor', 'lens', 'aperture', 'display', 'store',
@@ -634,15 +681,19 @@ def obj(doc, kind, material, x, y, w, h, *, scene=None, relief='shallow', inner=
         return _icon(icon, cx, cy) if icon else ''
     if kind == 'processor':  # a square package with pins on four sides and its die
         p = s * .1
+        # Terminals run under the package, so each one ends in a clean joint and takes its contact shadow.
+        ticks = ''.join(f'M{f(x + w * u)} {f(y)}v{f(p + 1.5)}M{f(x + w * u)} {f(y + h)}v{f(-p - 1.5)}'
+                        f'M{f(x)} {f(y + h * u)}h{f(p + 1.5)}M{f(x + w)} {f(y + h * u)}h{f(-p - 1.5)}' for u in (.3, .5, .7))
+        doc.add(f'<path d="{ticks}" stroke="#66737F" stroke-width="{f(max(1.6, s * .028))}" stroke-linecap="round" fill="none"/>')
         S(material, Shape(x + p, y + p, w - 2 * p, h - 2 * p, r=s * .1))
-        ticks = ''.join(f'M{f(x + w * u)} {f(y)}v{f(p - 1)}M{f(x + w * u)} {f(y + h)}v{f(1 - p)}'
-                        f'M{f(x)} {f(y + h * u)}h{f(p - 1)}M{f(x + w)} {f(y + h * u)}h{f(1 - p)}' for u in (.3, .5, .7))
-        return (f'<path d="{ticks}" stroke="#66737F" stroke-width="{f(max(1.6, s * .028))}" stroke-linecap="round" fill="none"/>'
-                + die(cx, cy, s * .34))
+        return die(cx, cy, s * .34)
     if kind == 'camera':  # a body, a lens bezel, dark optics
         S(material, Shape(x, y, w, h, r=h * .28))
         rb = h * .36
-        S(inner or material, Shape(cx - rb, cy - rb, 2 * rb, 2 * rb, r=rb), shadow=False)
+        bezel = Shape(cx - rb, cy - rb, 2 * rb, 2 * rb, r=rb)
+        # Contact shade where the bezel meets the body: darkest at the joint, gone within a few pixels.
+        doc.add(_shadow(doc, bezel.d(rb), max(.5, rb * .05), max(.6, rb * .06), .24 * doc.mode['edge_k'], dx=rb * .02))
+        S(inner or material, bezel, shadow=False)
         pip(doc, FAMILY.get(material, 'matte'), x + w - h * .26, y + h * .2, max(3, h * .07))
         return lens(cx, cy, rb * .76)
     if kind == 'sensor':  # a disc with a sensing aperture
@@ -653,6 +704,8 @@ def obj(doc, kind, material, x, y, w, h, *, scene=None, relief='shallow', inner=
         S(material, Shape(cx - s / 2, cy - s / 2, s, s, r=s / 2))
         g = s * .13
         S(inner or 'liquid-glass', Shape(cx - s / 2 + g, cy - s / 2 + g, s - 2 * g, s - 2 * g, r=s / 2 - g), shadow=False)
+        seat = doc.grad(['0 #55595E .5', '.5 #55595E .1', '1 #FFFFFF .8'], x2=1, y2=1)  # the glass sits in the ring: shaded under the lit lip
+        doc.add(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(s / 2 - g)}" fill="none" stroke="url(#{seat})" stroke-width="{f(max(.8, s * .009))}"/>')
         return ''
     if kind == 'aperture':  # an iris: six blades around an opening
         S(material, Shape(cx - s / 2, cy - s / 2, s, s, r=s / 2))
@@ -663,12 +716,14 @@ def obj(doc, kind, material, x, y, w, h, *, scene=None, relief='shallow', inner=
         return f'<g {ink} stroke-width="{f(max(1.5, s * .024))}"><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(ro)}"/><path d="{blades}{hexa}"/></g>'
     if kind == 'display':  # a screen on a foot; the screen is a flat field for information
         bh = h * .8
+        # The neck runs under the frame and the foot, so both joints are clean.
+        doc.add(f'<path d="M{f(cx)} {f(y + bh - 2)}V{f(y + h * .9 + 2)}" stroke="#66737F" stroke-width="{f(max(2, s * .04))}"/>')
         S(material, Shape(x, y, w, bh, r=s * .09))
         S(material, Shape(cx - w * .17, y + h * .9, w * .34, h * .08, r=h * .04))
         m = s * .07
-        return (f'<path d="M{f(cx)} {f(y + bh)}V{f(y + h * .9)}" stroke="#66737F" stroke-width="{f(max(2, s * .04))}"/>'
-                f'<rect x="{f(x + m)}" y="{f(y + m)}" width="{f(w - 2 * m)}" height="{f(bh - 2 * m)}" rx="{f(s * .04)}" fill="{SURFACE}" '
-                f'stroke="{HAIR}" stroke-width="1"/>')
+        recess = doc.grad(['0 #7B8187 .9', '.5 #B9BEC4 .8', '1 #FFFFFF .9'], x2=1, y2=1)  # the frame's lip shades the lit side of the screen
+        return (f'<rect x="{f(x + m)}" y="{f(y + m)}" width="{f(w - 2 * m)}" height="{f(bh - 2 * m)}" rx="{f(s * .04)}" fill="{SURFACE}" '
+                f'stroke="url(#{recess})" stroke-width="{f(max(.8, s * .009))}"/>')
     if kind == 'store':  # separate units, front-facing: three shelves of one store
         uh = h * .26
         marks = ''

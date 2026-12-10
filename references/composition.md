@@ -115,8 +115,12 @@ Recommendations, not rules. An explicit request or an approved project baseline 
 ## Lighting
 
 - One light for the whole scene, from above and slightly left. Shadows fall down and slightly right; highlights sit top-left.
+- A surface is five separate contributions, tuned one at a time: base color, broad form shading, reflected light or specular, edge and thickness cues, contact shading. Weak definition is fixed in the one that is weak, never by darkening every edge, brightening every highlight or deepening every shadow.
+- Detail belongs where the form changes: edge turns, corners, joints. Broad faces stay calm, with clean midtones.
+- Edge brightness follows the light: strongest on the lit corner turn, quiet along the sides, a faint reflex on the far side. A highlight takes its shape from the surface it sits on.
 - All polished objects reflect one painted studio, so their highlights sit on the same side.
-- Shadows stay short. If a shadow is the first thing seen, halve it, or go Planar.
+- Shadows stay short. If a shadow is the first thing seen, halve it, or go Planar. Contact shading appears only where parts really meet, darkest at the joint and gone within a few pixels.
+- Edge lines keep their weight relative to the object: a small part gets a thinner line, not the same one.
 - Place purposeful local features (traces, rays, controls) only where Frosted or Liquid Glass needs real detail to diffuse or bend.
 
 ## Density

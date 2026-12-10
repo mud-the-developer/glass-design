@@ -15,7 +15,7 @@ Each family has a color identity that belongs to the material itself. It is dist
 Where the color sits:
 
 - **Matte**: across the whole diffuse body. Bright white with a trace of warmth in the body and a trace of cool in the shade, so it reads as porcelain rather than gray paper. Occlusion stays light.
-- **Polished**: in the lit midtones, where the large light falls off toward a specular edge, and in the floor bounce and lit rim. The base metal and every shaded region stay neutral silver. Never beige, yellow or gold; never a warm overlay.
+- **Polished**: in the lit midtones, where the large light falls off toward a specular edge, and in the lit rim and enamel's bounce. The base metal and every shaded region stay neutral silver. Never beige, yellow or gold; never a warm overlay.
 - **Glassy**: in the lateral edges, the lip, inner contours and wherever the glass is thick. The centre stays near neutral and, where it transmits, translucent. Never a blue fill.
 
 Controls:
