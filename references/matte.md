@@ -1,54 +1,56 @@
 # Matte
 
-Matte is the foundation. Light scatters at the surface: no mirror image, no view through. Form reads from shading and shadow alone, so a matte face is safe under text and next to data. Start here unless a role calls for reflection or transmission.
+**Porcelain white.** Light scatters at the surface: no mirror image, no view through. Form reads from soft shade alone, so a matte face is safe under text and next to data. Matte is bright, clean and neutral; it never reads as gray paper, dull metal or a dirty surface.
 
-![Material atlas: the Matte column shows Soft Clay, Matte Ceramic and Satin Metal.](../examples/matter/atlas.png)
+![Material board: the Matte column shows Soft Clay, Matte Ceramic and Satin Metal.](../examples/matter/materials.png)
+
+## Color
+
+White highlight `#FFFFFF`, body `#F7F7F5`, shading `#E0E2E3`, occlusion `#A9AEB3`. The color sits across the whole body: a trace of warmth in the lit face, a trace of cool in the shade. Shade and occlusion stay light; a dark edge on a matte face reads as an outline. See [palettes](palettes.md#material-color).
 
 ## The three presets
 
-Lengths are fractions of the shorter side **s** of the surface; shadow opacities are for Balanced contrast (Soft × 0.85, Sharp × 1.15). "Physical" names what the real material does; "drawn as" is the flat-media approximation used by `tools/matter_svg.py` and `assets/matter.css`.
+Lengths are fractions of the shorter side **s**. Exact stops are the recipes in `tools/matter_svg.py` and `assets/matter.css`.
 
 | Property | Soft Clay | Matte Ceramic | Satin Metal |
 |---|---|---|---|
-| Roughness | Highest. Physical: fully diffuse. Drawn as: no highlight with an edge anywhere. | High. Physical: a dense, fired white body. Drawn as: one broad light from the upper left, no sheen. | Medium, anisotropic. Reflections stretch into soft bands along the brushing. |
-| Metallicity | None. | None. | Full, neutral steel. Never colored: a tinted metal reads as paint. |
-| Optical transmission | None. | None. | None. |
-| Specular reflection | None. | None. | One broad, low-contrast reflection, lightest near 24% and darkest near 84% of the height, with smooth transitions: no visible band. No hot spot. |
-| Edge lighting | Inner light on the lit side (white, 88%, 0.08 s wide, blur 0.03 s) and inner shade on the far side (gray, 32%, blur 0.034 s). A hairline at 60% keeps the silhouette defined all the way round. | A 1.2 px chamfer line, white toward the light and faint gray away from it, and restrained gray ambient occlusion on the lower right (24%, blur 0.028 s). No bright inner rim: that reads as glass. A precise mid-gray hairline at 60%, 0.8 px: thin, never a dark outline. | 1.2 px inset rim, white at the top to dark gray at the bottom: a machined chamfer. Gray outline at 70%. |
-| Geometry and curvature | Cushioned and low-density. Radius 0.36 s; rounded, but less inflated than a pillow. | Dense, fired slab with a precise edge. Radius 0.22 s; the face is flat. | Precise plate. Radius 0.16 s; flat face. |
-| Surface texture | None. Do not add grain. | None. | Faint horizontal brushing at 18%, clipped to the face. Omitted below 48 px. |
-| Shadow behavior | Three: a short white lift toward the light (offset −0.018 s, −0.02 s, 55%), a soft cast away from it (0.03 s, 0.06 s, 18%) and a contact shadow (15%). The lift needs a mid-light ground to show. | Broad and soft: an ambient cast (0.07 s down, blur 0.07 s, 14%) plus a contact shadow (0.012 s, 18%). | A short cast (0.045 s, 18%) plus a tight contact (0.01 s, 24%). Heavier than ceramic: metal sits firmly. |
-| Thickness and depth | Thick and soft, like a pressed pad. | Opaque and solid; a few pixels of lift. | Thin, dense plate. |
+| Body | White that falls gently to light shade toward the lower right | The whitest face: almost flat, shading only at the far edge | White anodised metal: the same palette, with one broad band from light (near 20% of the height) to shade (near 84%) |
+| Roughness | Highest; no highlight with an edge anywhere | High; one broad light, no sheen | Medium and anisotropic: the band is the only reflection, with no hot spot |
+| Edge | No chamfer. A broad inner light on the lit side and a broad inner shade on the far side model a pillowed form. | A fine chamfer line, white toward the light and faint gray away from it. No bright inner rim: that reads as glass. | A machined inset rim, white at the top to gray at the bottom |
+| Texture | None | None | Faint horizontal brushing, omitted below 48 px |
+| Geometry | Soft and round: radius 0.34 s | Dense slab with a precise edge: radius 0.20 s | Precise plate: radius 0.14 s |
+| Contour | A light gray hairline | A light gray hairline, never a dark outline | A gray hairline |
+| Shallow Relief adds | A short soft cast shadow and stronger inner shade | A broad soft cast shadow and far-edge occlusion | A short cast shadow |
+| Planar keeps | Body gradient, hairline, a faint contact shadow | The same, plus the chamfer line | The same, plus band and brushing |
 
-The family is **porcelain white**: faces are white to light neutral gray, shading is neutral and diffuse, and Matte takes no family tint at any strength. Clay and ceramic differ by behavior, not color: clay is softer, rounder and lighter in density with two-sided inner light; ceramic is whiter and denser, with a tighter radius, a precise edge and occlusion on the far side only. Exact stops are the recipes in `tools/matter_svg.py`.
+Clay and ceramic differ by behavior, not color: clay is softer and rounder with two-sided inner light; ceramic is whiter and denser with a precise edge. Satin Metal is told from Polished metal by having no warmth and no crisp reflection.
 
 ## When each one earns its place
 
-- **Matte Ceramic** is the default dominant material: nodes in a diagram, objects that hold numbers, panels in an interface. It needs its broad shadow and the shade on its far edge; without them it is white on white and disappears on a light canvas.
-- **Soft Clay** marks the thing to touch or the one focal node. It is the loudest matte: use it on few, large shapes. Its white lift needs a ground with some tone, such as the haze and depth fields of Diffuse Haze; on Clean Studio or white, choose ceramic.
-- **Satin Metal** says "this is a physical part": a device, a chassis, a control knob. Keep labels beside it or on an inset plate; brushing under small type lowers contrast.
+- **Matte Ceramic** is the body of most things: device housings, panels that hold controls, objects in a diagram. On a white page it needs its hairline and contact shadow, or it disappears.
+- **Soft Clay** is the soft, touchable one: a large button, a friendly focal object. Use it on few shapes.
+- **Satin Metal** says "this is a machined part": a chassis, a sensor plate, a secondary control. It carries an icon; keep small text beside it.
 
-A project color may replace the face fill of ceramic or clay (keep the edge and shadow). Do not color Satin Metal. This is the caller's color; the family itself has no tint.
-
-## The turned edge
-
-A plate with thickness (`plate()`, `slabs()` in the tool) shows its edge as a band below the face, shaded left to right (neutral grays; exact stops in `WALL`). Ceramic and clay are opaque and solid: a light band (clay a shade darker) with no contour line. Satin Metal turns like a machined edge, dark at both ends with a light middle, and keeps its gray contour.
+A project color may replace the face of ceramic or clay (`tint=`, keep the edge and shadow). Do not color Satin Metal.
 
 ## Build it
 
 | Renderer | Construction | Falls back to |
 |---|---|---|
-| SVG | `surface(doc, 'matte-ceramic', Shape(x, y, w, h))`, or `plate(doc, preset, shape, t)` for a visible edge. Layers: blurred shadow paths, gradient face, clipped blurred inner strokes, rim. Brushing is `feTurbulence` with `baseFrequency="0.002 1.4"` clipped to the face. Draw text after the surface group. | Drop blur filters: keep the face gradient, rim and a hairline. Soft Clay without blur becomes Matte Ceramic. |
-| HTML and CSS | Use `m m-matte-ceramic` or another preset. `--m-d` scales depth, `--m-r` the radius. Rely on diffuse lighting and contact shadows, never uniform thick dark outlines. | Print: white face, fine border, no shadow. Forced colors: system colors and a visible border. |
-| Canvas, WebGL | Canvas: `shadowBlur` for the cast, gradient fill, clipped inner strokes. Shader: Lambert term from a rounded-box normal; for satin add an anisotropic highlight stretched along x. | Gradient fill plus rim. |
-| Figma, vector tools | Face: linear gradient fill. Ceramic: two drop shadows (broad and contact), two inner shadows (light upper left, shade lower right), light hairline. Clay: three drop shadows (white up-left, dark down-right, contact) and two inner shadows. Satin: gradient fill plus a noise fill stretched horizontally at 22%. | Remove the noise layer. |
-| PPTX | Native rounded rectangle, gradient fill with the stops above, soft outer shadow; text stays in the shape. Clay's white lift needs a second shape behind. Brushing needs a picture fill; without it Satin Metal becomes a banded gradient, which still reads as metal. | Solid fill and a hairline outline. |
-| Image model | "matte white ceramic tile, dense body, soft diffuse light from the upper left, broad soft shadow, no reflections, light gray background" (or "soft clay pad", "brushed stainless steel plate, horizontal grain"). Ask for labels to be left blank and add type in an editor afterward. | Not applicable: regenerate. |
+| SVG | `surface(doc, 'matte-ceramic', Shape(x, y, w, h), relief='planar')`, or `obj(doc, kind, 'matte-ceramic', x, y, w, h)` for a semantic object. Layers: body gradient, clipped inner light and shade, chamfer or rim, hairline, contact shadow; Shallow Relief adds the blurred cast shadow. Brushing is `feTurbulence` with `baseFrequency="0.002 1.4"` clipped to the face. Draw text after the surface group. | Drop blur filters: keep the body gradient, rim and hairline. Soft Clay without blur becomes Matte Ceramic. |
+| HTML and CSS | `class="m m-matte-ceramic"` (or another preset). `--m-d` scales depth, `--m-r` the radius, `data-relief="planar"` removes cast shadow and curvature shade. | Print: white face, fine border, no shadow. Forced colors: system colors and a visible border. |
+| Canvas, WebGL | Canvas: gradient fill, clipped inner strokes, `shadowBlur` for the cast. Shader: a Lambert term from a rounded-box normal; for satin add an anisotropic highlight stretched along x. | Gradient fill plus hairline. |
+| Figma, vector tools | Body: linear gradient from the white highlight through the body tone to the shading tone. Ceramic: one inner shadow (shade, lower right), a light hairline, an optional soft drop shadow. Clay: two inner shadows (light upper left, shade lower right). Satin: a vertical gradient plus a horizontally stretched noise fill at low opacity. | Remove the noise layer. |
+| PPTX | Native rounded rectangle, gradient fill with the palette tones, hairline outline, optional soft outer shadow; text stays in the shape. Brushing needs a picture fill; without it Satin Metal is a banded gradient. | Solid body fill and a hairline outline. |
+| Image model | "matte white porcelain [object], dense body, soft diffuse light from the upper left, very soft shading, no reflections, neutral light gray background" (or "soft white clay", "white anodised aluminium, faint horizontal brushing"). Ask for no lettering; add type in an editor. | Not applicable: regenerate. |
+
+At tint strength 0 the body and shade become equal-luminance grays; nothing else changes.
 
 ## Reject
 
+- A gray face, a dark shade or a dark outline. Matte is white.
 - A hard-edged highlight on clay or ceramic. That is enamel.
-- Ceramic with a dark outline, or white on white without its shadow and edge shade.
-- Puffy, inflated clay, or Soft Clay on every object. The paired shadows multiply into noise; keep it to the focal few.
+- White on white with no hairline or contact shadow.
+- Puffy, inflated clay, or Soft Clay on every object.
 - Grain added "for realism" to ceramic or clay. It bands in export and dirties the page.
-- Satin Metal with vertical brushing next to horizontal brushing in the same scene, unless the parts really differ.
+- Satin Metal with a warm tone or a crisp specular line. That is Polished.

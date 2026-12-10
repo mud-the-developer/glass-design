@@ -5,72 +5,78 @@ description: Design or restyle scientific figures, architecture diagrams, charts
 
 # Matter Design
 
-**Soft Materials. Sharp Information. Subtle Atmosphere.**
+**Matte. Polished. Glassy.**
 
-Matte is the foundation. Polished and Glassy are added, alone or together, where content, context and hierarchy call for them. The look sits between refined vector graphics, editorial design, tactile UI and minimalist industrial design: dimensional but not photoreal, expressive but not decorative.
+Distinct Materials. Minimal Forms. Sharp Information.
 
-- **Matte Foundation:** most surfaces are diffuse and quiet.
-- **Material Fidelity:** each preset is recognizable without its label.
-- **Diffuse Atmosphere:** the canvas carries broad, soft light, never grain or drama.
-- **Sharp Information:** text, data, connectors and icons stay crisp, flat and above every effect.
-- **Minimal Geometry:** simple silhouettes, shallow depth, crisp edges.
-- **Adaptive Composition:** the layout follows the content, not a template.
+A material design system: three material families, each with its own color and its own way of handling light, on simple modern geometry. It is not a 2.5D illustration style, a skeuomorphic UI kit or a set of decorated rounded rectangles.
 
 Follow the requested style, language and output format. Reuse choices already settled in the project or conversation. Preserve interface actions, labels and states; in figures, preserve values, units, groups, arrow directions and reading order. A visual reference guides appearance; it is not evidence for a claim or permission to copy a logo.
+
+## Principles
+
+1. **Material identity.** Each family is recognizable without a label, by color and by surface behavior.
+2. **Minimal geometry.** Circles, capsules, thin plates, clean silhouettes. Depth only where it informs.
+3. **Semantic form.** A shape says what the thing is: a processor, a lens, a sequence of tokens.
+4. **Information clarity.** Text, data, icons and connectors stay flat, sharp and above every effect.
+5. **Purposeful material.** A surface gets a material when the material says something. The rest stays Flat.
 
 ## Workflow
 
 1. **Understand** the content and what the audience must see first. If text suffices and no visual was asked for, write a sentence or a plain table.
-2. **Identify** the objects and their relationships: peers, groups, flows, the focal one.
-3. **Lay out** form, grouping, reading order and connectors. It must work with every surface Flat.
-4. **Choose materials**: one dominant, at most one complement, by role.
-5. **Configure** the other axes, each on its own.
-6. **Implement** in the target's native, editable primitives.
-7. **Render and inspect** at delivery size and at the smallest intended size.
-8. **Correct** what the render shows, render again, then report.
+2. **Lay out** form, grouping, reading order and connectors. It must work with every surface Flat.
+3. **Choose forms**: the semantic object for each thing, and its treatment (Planar, Shallow Relief, Spatial).
+4. **Choose materials** by role. Decide what the composition is: matte-dominant, polished-dominant, glassy-dominant or hybrid.
+5. **Build** in the target's native, editable primitives.
+6. **Render and inspect** at delivery size and at the smallest intended size. Correct what the render shows, render again, then report.
 
 Ask only when a wrong guess would change the deliverable; otherwise choose, proceed and state the choice.
 
-## Structure before material
+## Materials
 
-- Information contrast is separate from material contrast. On the composite: at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and boundaries**. Use darker ink, not thick dark outlines on sculpted surfaces. Contrast mode: Balanced by default, Soft for expressive work, Sharp for scientific diagrams and dense interfaces.
-- Three levels: a quiet background and parents; distinguishable functional components; selectively expressive focal objects. Put a stable opaque plate under text where the ground varies.
-- White, neutral gray and silver. One or two accents, each with a meaning; a project palette or brand is kept as given.
-- **Signature tints** are material temperature, not accents: Matte is porcelain white, Polished is silver with champagne reflected light, Glassy is neutral with ice-blue optical edges. The color sits only in light, edges and thick regions, never as a fill. One strength setting, subtle by default; 0 is the monochrome fallback for publication, print and brand palettes. See [palettes](references/palettes.md).
-- **Pictures First**: draw semantic objects, not identical rounded cards. A camera body with a lens, a floating two-plate module with a die, fanned cards for a registry, stacked platters for storage, icon tiles.
-- **Minimal 2.5D**: orthographic or subtle axonometric views, shallow depth, soft local contact shadows. No photoreal hardware, thick platforms, dramatic perspective, toy look, heavy bevels or glows.
-- Two type sizes, three at most. Charts stay flat and precise.
-- No Bento grids, generic dashboards, heavy shadows or clutter. Never prism, iridescent, holographic, rainbow, chromatic dispersion or neon.
+| Family | Identity | Light does this | Presets | Typical roles |
+|---|---|---|---|---|
+| **Matte** | Porcelain white | Scatters. No reflection, no view through. | Soft Clay, Matte Ceramic, Satin Metal | Bodies, panels, parts; safe under text |
+| **Polished** | Champagne silver | Reflects one large soft light: warm where lit, neutral in shade, no black bands. | Soft Polished Metal, Liquid Chrome, Glossy Enamel | The object to look at or to touch. No type on metal. |
+| **Glassy** | Ice blue | Hides, diffuses or bends the scene: near-neutral centre, cool lateral edges, bright upper and lower rims. | Silver Glass, Frosted Glass, Liquid Glass | Panes and technical blocks (Silver); layers over a scene (Frosted); lenses and optics (Liquid) |
+| Flat | none | Nothing. | | Charts, tables, long text, parents, anything with no reason for a material |
+
+- The family color is part of the material, placed where that material holds color: across Matte bodies, in the lit midtones and edges of Polished, in the edges and thick regions of Glassy. It is never one overlay. Semantic accents, brand colors and states are separate and keep their own meaning.
+- One setting scales it: tint strength 1 is the identity, 0 is the monochrome fallback for publication, print and brand palettes. Details: [palettes](references/palettes.md).
+- Soft Polished Metal is the standard metal; Liquid Chrome is the expressive one, used sparingly.
+- Read **only** the file for a family you are about to draw: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md).
+
+## Form
+
+| Treatment | What it is | Use it for |
+|---|---|---|
+| **Planar** | Front-facing; no cast shadow, no curvature shade. Material shows in color, edge and reflection. | Interfaces, dense diagrams, icons, anything small. The default. |
+| **Shallow Relief** | The same form with a short shadow and subtle edge shade. | Focal objects, controls, material distinction at larger sizes |
+| **Spatial** | Layers or an axonometric view. | Only when depth is the information: layered structure, optical paths, hardware |
+
+Draw the thing, not a labeled card: processors, cameras and sensors, lenses and apertures, tokens, matrices, networks, displays, stores, and plain circles, capsules, plates and rings. No form is universal; a stacked block is not a default. Objects, roles, composition types and starting points: [composition](references/composition.md).
+
+## Information
+
+- On the composite: at least **7:1 primary text, 4.5:1 secondary text, 3:1 essential graphics and functional boundaries**. Use darker ink, not thick outlines on materials.
+- Two type sizes, three at most. Charts and tables are flat and precise.
+- No text or data on a reflective, refractive or textured face. Labels sit beside it or on a stable plate.
+- Connectors are plain lines that end on a functional outline. A reflection or a ray must never read as one.
+- One or two accents, each with a meaning, encoded a second way (shape, dash, label).
+- Never prism, iridescent, holographic, rainbow, chromatic dispersion or neon.
 
 ## Background
 
-Three modes: **Diffuse Haze** (default; a base tone and broad overlapping light fields), **Silk Gradient** (directional, for covers and hero pages) and **Clean Studio** (one solid neutral, for print, dense interfaces and controlled tests). Each has a light and a dark theme; intensity is set on its own. Keep luminance stable behind information and put variation at the edges. Construction per renderer: [backgrounds](references/backgrounds.md).
-
-## Materials
-
-| Family | Presets | Light does this | Use it for |
-|---|---|---|---|
-| **Matte** | Soft Clay, Matte Ceramic, Satin Metal | Scatters. No reflection, no view through. | The base of most work: nodes, panels, parts. Safe under text. |
-| **Polished** | Soft Polished Metal, Liquid Chrome, Glossy Enamel | Reflects a broad soft light; mid-gray shade, no black bands. | The object to look at: a control, device, bezel or hero. No type on metal. |
-| **Glassy** | Silver Glass, Frosted Glass, Liquid Glass | Hides, diffuses or bends the scene behind. | Quiet technical blocks (Silver); layers over a scene (Frosted); a lens or hero (Liquid). |
-| Flat | no material | Nothing. | Charts, tables, long text, parents, anything with no reason for a material. |
-
-Materials go on the objects themselves. Read **only** the file for a family you are about to draw: [matte](references/matte.md), [polished](references/polished.md), [glassy](references/glassy.md). Each defines its presets by nine properties and gives recipes and fallbacks per renderer.
-
-Roles, pairings, starting points by kind of work, 2.5D objects, geometry and lighting: [composition](references/composition.md). Neutral tokens and accents when the project has none: [palettes](references/palettes.md).
-
-## Configure
-
-Ten axes are chosen independently: content, layout, geometry, material, background mode, atmospheric intensity, lighting and reflection, palette, information contrast, typography and density. Production work adapts layout to content; controlled tests may share one layout.
+Three modes: **Diffuse Haze** (default; a neutral base with broad, soft light fields), **Silk Gradient** (directional, for covers) and **Clean Studio** (one solid neutral, for print, dense interfaces and controlled tests). The canvas stays neutral so the warm and cool families read. Construction, themes and intensity: [backgrounds](references/backgrounds.md).
 
 ## Any renderer, natively
 
 Build with what the target edits: SVG paths and text, CSS on real controls, native slide shapes and text boxes, Figma layers, Canvas or shader code, a prompt for an image model. Do not rasterize an editable diagram, slide or interface to get a material. When a target cannot express a property, use the family file's fallback and say what was dropped. Do not install an engine.
 
-Ready-made, both optional: `tools/matter_svg.py` (`surface`, `plate`, `slabs`, `stack`, `atmosphere`; standard library only) and `assets/matter.css` (`class="m m-<preset>"`, with opaque and forced-colors fallbacks).
+Ready-made, both optional: `tools/matter_svg.py` (`surface`, `obj`, `layers`, `atmosphere`; standard library only) and `assets/matter.css` (`class="m m-<preset>"`, `data-relief`, with opaque and forced-colors fallbacks).
 
 ## Inspect, then report
 
-Look at the rendered output, not the source. Can you read the values and trace each handoff? Does text fit in the real font? Is the focal object first? Is any face or field fighting its label? Repair and render again. Checklist and regression scenes: [validation](references/validation.md).
+Look at the rendered output, not the source, at full and reduced size. Can you read the values and trace each handoff? Is each material recognizable without its label, and still in grayscale? Is the focal object first? Is any face fighting its label? Repair and render again. Checklist and reference set: [validation](references/validation.md).
 
 Tell the recipient which materials and background were used where and why, what stayed editable, what is baked and needs rebaking after a move, and which fallback applied. If you could not render it, say so and describe the intended treatment, not a verified result.

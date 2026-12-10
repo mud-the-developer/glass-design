@@ -1,19 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-relief="planar">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fieldline overview: Matter Design interface study</title>
+<title>Fieldline overview: Matter Design interface</title>
 <link rel="stylesheet" href="../../assets/matter.css">
 <style>
-  /* Layout only. Every surface finish comes from matter.css through the role map at the end of the page. */
+  /* Layout only. Every surface finish comes from matter.css.
+     Materials by role: porcelain for the working panel and icon discs, Silver Glass for the panes that
+     frame the page (navigation, the notice), polished metal and enamel for what the hand moves or
+     presses. The chart and the table are flat. The page is planar; only moving controls take relief. */
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
     font: 16px/1.35 Inter, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     display: grid;
-    grid-template-columns: 232px 1fr;
-    gap: 24px;
+    grid-template-columns: 216px 1fr;
+    gap: 28px;
     padding: 24px;
     position: relative;
     overflow: auto;
@@ -26,27 +29,34 @@
   .m .muted { color: var(--m-muted); }
   .big { font-size: 28px; font-weight: 700; }
 
-  /* Parent navigation container: a quiet stable plate with a hairline; it follows the canvas theme. */
-  nav { background: var(--m-parent); border: 1px solid var(--m-parent-hair); border-radius: 22px; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; }
-  nav .brand { font-size: 28px; font-weight: 700; padding: 0 12px 14px; }
-  nav a { display: flex; align-items: center; gap: 12px; padding: 12px; color: inherit; text-decoration: none; --m-r: 14px; }
-  nav a[aria-current] { font-weight: 600; }
+  nav { --m-r: 22px; padding: 20px 10px; display: flex; flex-direction: column; gap: 4px; }
+  nav .brand { font-size: 28px; font-weight: 700; padding: 0 12px 16px; }
+  nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; color: inherit; text-decoration: none; border-radius: 12px; }
+  nav a[aria-current] { font-weight: 600; background: #fff; box-shadow: 0 0 0 1px var(--m-edge); }
   svg.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  main { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto auto 1fr; gap: 20px; }
-  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 16px; padding: 6px 4px 0; }
-  /* Figures sit on the canvas beside a small material object, not inside a card. */
-  .kpi { display: flex; align-items: center; gap: 14px; padding: 6px 4px; }
-  .kpi .tile { width: 52px; height: 52px; flex: none; display: grid; place-items: center; --m-r: 15px; --m-d: 6px; }
-  .chart { grid-column: 1 / 3; grid-row: 3 / 5; padding: 18px 22px 14px; --m-r: 20px; display: flex; flex-direction: column; gap: 8px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 332px; grid-template-rows: auto auto 1fr; gap: 22px 28px; align-content: start; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 4px 0 0; min-height: 52px; }
+  header .notice { margin-left: auto; --m-r: 14px; padding: 12px 16px; display: flex; align-items: center; gap: 4px; }
+  header .notice a { color: inherit; font-weight: 600; margin-left: 12px; }
+
+  /* Figures sit on the canvas, separated by hairlines: no cards. */
+  .kpis { display: flex; gap: 0; border-block: 1px solid var(--m-parent-hair); }
+  .kpi { flex: 1; display: flex; align-items: center; gap: 14px; padding: 14px 20px 14px 0; }
+  .kpi + .kpi { padding-left: 20px; border-left: 1px solid var(--m-parent-hair); }
+  .kpi .disc { width: 44px; height: 44px; flex: none; display: grid; place-items: center; --m-r: 50%; --m-d: 5px; }
+  .chart { padding: 4px 0 0; display: flex; flex-direction: column; gap: 8px; }
   .chart svg { width: 100%; height: auto; font: 16px Inter, "Noto Sans", Arial, sans-serif; }
-  .system { padding: 18px 22px; --m-r: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .chart svg text { fill: var(--m-canvas-muted); }
+  .chart svg .ink { fill: var(--m-canvas-ink); }
+  .side { grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; gap: 22px; }
+  .system { padding: 18px 20px 20px; --m-r: 20px; display: flex; flex-direction: column; gap: 16px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-  /* Switch: a real checkbox; the thumb is the material object. */
+  /* Switch: a real checkbox; the thumb is the one polished object, in shallow relief. */
   .switch { position: relative; width: 66px; height: 38px; flex: none; }
   .switch input { position: absolute; inset: -3px 0; width: 100%; height: calc(100% + 6px); margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
-  .switch .track { position: absolute; inset: 0; border-radius: 19px; background: #cfd5dd; box-shadow: inset 0 1px 3px rgb(22 32 43 / 20%), 0 0 0 1px var(--m-edge); }
+  .switch .track { position: absolute; inset: 0; border-radius: 19px; background: #d3d6da; box-shadow: inset 0 1px 3px rgb(22 32 43 / 20%), 0 0 0 1px var(--m-edge); }
   .switch input:checked ~ .track { background: var(--m-accent); box-shadow: inset 0 0 0 1.5px var(--m-accent-ink); }
   .switch .thumb { position: absolute; top: 3px; left: 3px; width: 32px; height: 32px; --m-r: 16px; --m-d: 4px; transition: translate .15s; }
   .switch input:checked ~ .thumb { translate: 28px; }
@@ -54,107 +64,100 @@
   .state { min-width: 2.2em; text-align: right; font-weight: 600; }
 
   .actions { display: flex; gap: 12px; }
-  button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: pointer; min-height: 48px; padding: 0; flex: 1; --m-r: 14px; display: grid; }
-  button { outline: 1px solid var(--m-edge); }
-  button > span { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px; padding: 0 14px; border-radius: 9px; }
-  button.icon-only { flex: none; width: 48px; }
-  button.icon-only > span { padding: 0; }
-  .m-liquid-chrome:is(button, .thumb) { border-radius: var(--m-r); }
+  button { font: inherit; font-weight: 600; color: inherit; border: 0; cursor: pointer; min-height: 48px; padding: 0 16px; flex: 1; --m-r: 14px; --m-d: 5px;
+    display: flex; align-items: center; justify-content: center; gap: 8px; outline: 1px solid var(--m-edge); }
+  button.icon-only { flex: none; width: 48px; padding: 0; }
 
-  .devices { grid-column: 3; padding: 14px 22px; --m-r: 20px; }
-  .devices table { width: 100%; border-spacing: 0; }
-  th, td { text-align: left; padding: 9px 0; font-weight: 400; border-top: 1px solid var(--m-hair); }
-  tr:first-child :is(th, td) { border-top: 0; }
+  .devices table { width: 100%; border-spacing: 0; margin-top: 6px; }
+  th, td { text-align: left; padding: 10px 0; font-weight: 400; border-top: 1px solid var(--m-parent-hair); }
   td:last-child { text-align: right; white-space: nowrap; }
-  .mark { display: inline-block; width: 11px; height: 11px; margin-right: 8px; border: 1.5px solid var(--m-ink); background: #fff; border-radius: 50%; }
-  .mark.warn { border-radius: 0; rotate: 45deg; background: var(--m-ink); }
+  .mark { display: inline-block; width: 11px; height: 11px; margin-right: 8px; border: 1.5px solid currentColor; background: #fff; border-radius: 50%; }
+  .mark.warn { border-radius: 0; rotate: 45deg; background: currentColor; }
   @media (prefers-reduced-motion: reduce) { .switch .thumb { transition: none; } }
   input[type="range"] { min-width: 0; width: 45%; accent-color: var(--m-ink); }
   @media (max-width: 1000px) {
     body { height: auto; grid-template-columns: minmax(0, 1fr); padding: 16px; }
     nav { flex-direction: row; flex-wrap: wrap; }
     main { display: flex; flex-direction: column; }
-    header { flex-wrap: wrap; }
+    header, .kpis { flex-wrap: wrap; }
   }
 </style>
 </head>
 <body>
 
-<nav aria-label="Sections">
+<nav class="m m-silver-glass" aria-label="Sections">
   <div class="brand">Fieldline</div>
-  <a href="#" aria-current="page" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</a>
+  <a href="#" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</a>
   <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Devices</a>
   <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5 11 16M16 7.5 13 16M8.5 6h7"/></svg>Models</a>
   <a href="#"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/></svg>Alerts</a>
 </nav>
 
 <main>
-  <header><h1>Overview</h1><p class="muted">Line 3 · last 60 minutes · illustrative data</p></header>
+  <header>
+    <h1>Overview</h1><p class="muted">Line 3 · last 60 minutes · illustrative data</p>
+    <p class="notice m m-silver-glass" role="status"><span class="mark warn"></span>cam-dock degraded · 14 ms <a href="#dev-title">View</a></p>
+  </header>
 
-  <section class="kpi" aria-label="Input rate"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5-7 5 0t5 0 5 0 5 0"/></svg></span><div><p class="big">30 Hz</p><p class="muted">Input rate</p></div></section>
-  <section class="kpi" aria-label="Latency"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2.5"/></svg></span><div><p class="big">8 ms</p><p class="muted">Latency per frame</p></div></section>
-  <section class="kpi" aria-label="Devices online"><span class="tile" data-role="dominant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><div><p class="big">12 of 14</p><p class="muted">Devices online</p></div></section>
+  <div class="kpis">
+    <section class="kpi" aria-label="Input rate"><span class="disc m m-matte-ceramic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q2.5-7 5 0t5 0 5 0 5 0"/></svg></span><div><p class="big">30 Hz</p><p class="muted">Input rate</p></div></section>
+    <section class="kpi" aria-label="Latency"><span class="disc m m-matte-ceramic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2.5"/></svg></span><div><p class="big">8 ms</p><p class="muted">Latency per frame</p></div></section>
+    <section class="kpi" aria-label="Devices online"><span class="disc m m-matte-ceramic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span><div><p class="big">12 of 14</p><p class="muted">Devices online</p></div></section>
+  </div>
 
-  <!-- Quantitative marks stay on a flat field in every family. -->
-  <section class="chart m m-flat" aria-labelledby="chart-title">
+  <div class="side">
+    <section class="system m m-matte-ceramic" aria-labelledby="system-title">
+      <div class="row"><h2 id="system-title">System</h2><span class="m-pip" aria-hidden="true"></span></div>
+      <div class="row"><label for="edge">Edge inference</label>
+        <span class="row"><span class="state" id="edge-state">On</span>
+          <span class="switch"><input id="edge" type="checkbox" role="switch" checked aria-describedby="edge-state"><span class="track"></span><span class="thumb m m-soft-polished-metal" data-relief="shallow"></span></span></span></div>
+      <div class="row"><label for="log">Verbose logs</label>
+        <span class="row"><span class="state" id="log-state">Off</span>
+          <span class="switch"><input id="log" type="checkbox" role="switch" aria-describedby="log-state"><span class="track"></span><span class="thumb m m-soft-polished-metal" data-relief="shallow"></span></span></span></div>
+      <div class="row"><label for="batch">Batch size</label><input type="range" id="batch" min="1" max="16" value="4"><output for="batch">4</output></div>
+      <div class="actions">
+        <button type="button" class="m m-glossy-enamel" data-relief="shallow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Deploy</button>
+        <button type="button" class="icon-only m m-satin-metal" aria-label="Tune"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+      </div>
+    </section>
+
+    <section class="devices" aria-labelledby="dev-title">
+      <h2 id="dev-title">Devices</h2>
+      <table>
+        <tr><th scope="row"><span class="mark"></span>cam-north</th><td>8 ms</td></tr>
+        <tr><th scope="row"><span class="mark"></span>cam-south</th><td>9 ms</td></tr>
+        <tr><th scope="row"><span class="mark warn"></span>cam-dock</th><td>14 ms · degraded</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <!-- Quantitative marks sit flat on the canvas: no material, no card. -->
+  <section class="chart" aria-labelledby="chart-title">
     <h2 id="chart-title">Latency per frame, ms</h2>
     <svg viewBox="0 0 760 300" role="img" aria-label="Latency per frame over the last 60 minutes. It stays near 8 ms and rises to 14 ms around minute 40.">
-      <g stroke="var(--m-hair)" stroke-width="1"><path d="M48 40H750M48 110H750M48 180H750"/></g>
-      <path d="M48 250H750" stroke="var(--m-ink)" stroke-width="1.5"/>
-      <g fill="var(--m-muted)"><text x="38" y="255" text-anchor="end">0</text><text x="38" y="185" text-anchor="end">5</text><text x="38" y="115" text-anchor="end">10</text><text x="38" y="45" text-anchor="end">15</text>
+      <g stroke="var(--m-parent-hair)" stroke-width="1"><path d="M48 40H750M48 110H750M48 180H750"/></g>
+      <path d="M48 250H750" stroke="var(--m-canvas-ink)" stroke-width="1.5"/>
+      <g><text x="38" y="255" text-anchor="end">0</text><text x="38" y="185" text-anchor="end">5</text><text x="38" y="115" text-anchor="end">10</text><text x="38" y="45" text-anchor="end">15</text>
         <text x="48" y="282">−60 min</text><text x="399" y="282" text-anchor="middle">−30</text><text x="750" y="282" text-anchor="end">now</text></g>
-      <path d="M48 138 106 141 165 135 223 139 282 136 340 140 399 134 457 121 516 54 574 96 633 137 691 139 750 138" fill="none" stroke="var(--m-ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M48 138 106 141 165 135 223 139 282 136 340 140 399 134 457 121 516 54 574 96 633 137 691 139 750 138" fill="none" stroke="var(--m-canvas-ink)" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="516" cy="54" r="6" fill="#80c5ff" stroke="#1c4b70" stroke-width="2"/>
-      <text x="530" y="50" fill="var(--m-ink)" font-weight="600">14 ms</text>
+      <text class="ink" x="530" y="50" font-weight="600">14 ms</text>
     </svg>
-  </section>
-
-  <section class="system" data-role="dominant" aria-labelledby="system-title">
-    <h2 id="system-title">System</h2>
-    <div class="row"><label for="edge">Edge inference</label>
-      <span class="row"><span class="state" id="edge-state">On</span>
-        <span class="switch"><input id="edge" type="checkbox" role="switch" checked aria-describedby="edge-state"><span class="track"></span><span class="thumb" data-role="complement"></span></span></span></div>
-    <div class="row"><label for="log">Verbose logs</label>
-      <span class="row"><span class="state" id="log-state">Off</span>
-        <span class="switch"><input id="log" type="checkbox" role="switch" aria-describedby="log-state"><span class="track"></span><span class="thumb" data-role="complement"></span></span></span></div>
-    <div class="row"><label for="batch">Batch size</label><input type="range" id="batch" min="1" max="16" value="4"><output for="batch">4</output></div>
-    <div class="actions">
-      <button type="button" data-role="dominant"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Deploy</span></button>
-      <button type="button" class="icon-only" data-role="dominant" aria-label="Tune"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span></button>
-    </div>
-  </section>
-
-  <section class="devices m m-flat" aria-labelledby="dev-title">
-    <h2 id="dev-title">Devices</h2>
-    <table>
-      <tr><th scope="row"><span class="mark"></span>cam-north</th><td>8 ms</td></tr>
-      <tr><th scope="row"><span class="mark"></span>cam-south</th><td>9 ms</td></tr>
-      <tr><th scope="row"><span class="mark warn"></span>cam-dock</th><td>14 ms · degraded</td></tr>
-    </table>
   </section>
 </main>
 
 <script>
-  // Role to material, per family. The DOM, copy, values and layout are the same in all three.
-  // Reflective metal cannot carry type, so buttons take the dominant material and polished metal stays on the switch thumbs.
-  const families = {
-    matte: { dominant: 'matte-ceramic', complement: 'soft-clay' },
-    polished: { dominant: 'glossy-enamel', complement: 'soft-polished-metal' },
-    glassy: { dominant: 'silver-glass', complement: 'frosted-glass' },
-  };
+  // Validation switches only: contrast, background mode, theme, atmosphere strength and material tint strength.
   const params = new URLSearchParams(location.search);
-  const family = Object.hasOwn(families, params.get('family')) ? families[params.get('family')] : families.matte;
   const contrast = params.get('contrast');
   const root = document.documentElement;
   root.dataset.contrast = ['soft', 'balanced', 'sharp'].includes(contrast) ? contrast : 'sharp';
-  // Background mode, theme, atmosphere strength and material tint strength are independent of family and contrast.
   root.dataset.background = ['haze', 'silk', 'studio'].includes(params.get('background')) ? params.get('background') : 'haze';
   if (params.get('theme') === 'dark') root.dataset.theme = 'dark';
   const intensity = parseFloat(params.get('intensity'));
   if (intensity >= 0 && intensity <= 1) root.style.setProperty('--m-intensity', intensity);
   const tint = parseFloat(params.get('tint-strength'));
   if (tint >= 0 && tint <= 1) root.style.setProperty('--m-tint-strength', tint);
-  for (const el of document.querySelectorAll('[data-role]')) el.classList.add('m', 'm-' + family[el.dataset.role]);
   const batch = document.querySelector('#batch');
   batch.oninput = () => { document.querySelector('output[for="batch"]').value = batch.value; };
   for (const input of document.querySelectorAll('.switch input')) {

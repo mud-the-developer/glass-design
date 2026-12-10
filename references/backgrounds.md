@@ -1,6 +1,6 @@
 # Backgrounds
 
-The canvas is a quiet atmosphere: a base tone and a few broad pools of light and shade. It is gradient-based in every renderer, never noise or an image.
+The canvas is a quiet atmosphere: a base tone and a few broad pools of light and shade. It is gradient-based in every renderer, never noise or an image. Its tones are neutral gray: a tinted canvas would hide the difference between warm Polished and cool Glassy surfaces.
 
 ## Three modes
 
@@ -8,7 +8,7 @@ The canvas is a quiet atmosphere: a base tone and a few broad pools of light and
 |---|---|---|
 | Diffuse Haze (default) | Bright base tone plus four broad, overlapping radial fields with an eased falloff | Diagrams, slides, product pages |
 | Silk Gradient | Base tone plus three long fields at one angle; no folds or ribbons | Covers and hero pages |
-| Clean Studio | One solid neutral, `#FAFBFC` light | Publication, print, dense interfaces, controlled material tests |
+| Clean Studio | One solid neutral, `#FAFBFB` light | Publication, print, dense interfaces, controlled material tests |
 
 In `tools/matter_svg.py`: `FIELDS`, `atmosphere(doc)` and `Doc(background=, intensity=, dark=)`. In CSS: `data-background`, `data-theme="dark"` and `--m-intensity` on the canvas element.
 
@@ -23,11 +23,11 @@ Each field is an ellipse: centre and radii as fractions of the canvas, a rotatio
 
 | Token | Light | Dark |
 |---|---|---|
-| Atmospheric Highlight | `#FAFBFC` | `#30353C` |
-| Atmospheric Base | `#F0F2F5` | `#1D2024` |
-| Atmospheric Haze | `#E4E8ED` | `#191B1F` |
-| Atmospheric Depth | `#D7DDE4` | `#111316` |
-| Clean Studio | `#FAFBFC` | `#1D2024` |
+| Atmospheric Highlight | `#FAFBFB` | `#333537` |
+| Atmospheric Base | `#F1F2F3` | `#1F2021` |
+| Atmospheric Haze | `#E6E8E9` | `#1A1B1C` |
+| Atmospheric Depth | `#DADCDE` | `#121314` |
+| Clean Studio | `#FAFBFB` | `#1F2021` |
 
 Material faces stay light in both themes, so ink on a surface is always `#17191C`. Only text, connectors and plates that sit directly on the canvas follow the theme; their values are in [palettes](palettes.md).
 
@@ -50,7 +50,7 @@ Material faces stay light in both themes, so ink on a surface is always `#17191C
 | Figma, PPTX | One full-bleed rectangle per field with a radial gradient fill from the tone to fully transparent, locked behind the content. Each stays editable. PPTX may lose the rotation. |
 | Image model | Ask for "soft diffuse light gray studio backdrop, broad smooth luminance falloff, quiet center, seamless". Exclude grain, noise, texture, dust, smoke, fog, clouds, bokeh, vignette, light rays, waves, ribbons and color casts. Generate it alone; add content in an editor. |
 
-**Fallbacks.** Without gradients, fill the base tone flat (`#F0F2F5` light, `#1D2024` dark). For print and publication, use Clean Studio. The stylesheet drops the fields under `prefers-contrast: more`, uses system colors under `forced-colors` and prints on white.
+**Fallbacks.** Without gradients, fill the base tone flat (`#F1F2F3` light, `#1F2021` dark). For print and publication, use Clean Studio. The stylesheet drops the fields under `prefers-contrast: more`, uses system colors under `forced-colors` and prints on white.
 
 ## Banding
 

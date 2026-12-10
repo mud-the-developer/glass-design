@@ -1,12 +1,12 @@
 # Composition
 
-Ten axes are chosen separately: content, layout, geometry, material, background mode, atmospheric intensity, lighting and reflection environment, palette, information contrast, and typography and density. Changing one must not force another. The regression scenes prove it: `tools/matter_svg.py` draws one architecture diagram and one slide in three families with nothing else changed, and one board under each background; `examples/matter/app.html` draws one interface in three families.
+Layout, form and material are chosen in that order, and each can change without forcing the others. The reference set shows five different jobs solved five different ways; none of them is a template.
 
 ## Layout comes first
 
 Pick the form from the job, before any surface:
 
-- **Overview**: a status table to scan one field across items, or a few cards to recall one result each.
+- **Overview**: a status table to scan one field across items, or a few figures to recall one result each.
 - **Comparison**: gain and cost together, with baseline, units and fixed conditions named.
 - **Process or architecture**: group operations by where they happen; label each handoff with what crosses the boundary.
 - **Progress**: prior state, this period's action, current finding or limit, next decision, on one line of time.
@@ -15,32 +15,83 @@ Worked examples: [choosing the figure](choosing-the-figure.md).
 
 Then tighten:
 
-- **Pictures First**: represent meaningful devices, sensors, models, processors and storage with coherent visual objects and crisp icons rather than text-filled rounded rectangles. Cut text that repeats what the picture shows.
-- Two type sizes: one for main labels, one for detail. A third only for a title, never more.
-- Close up whitespace that separates nothing. Size the canvas to the content; do not centre a small diagram on a large page.
-- Vary the containers. A grid of equal rounded cards (Bento) or a generic dashboard says every item matters equally; use it only when that is true. Rows, a table or unboxed text are often better.
+- Cut text that repeats what a picture shows.
+- Two type sizes: one for main labels, one for detail. A third only for a title or one hero number.
+- Close up whitespace that separates nothing. Size the canvas to the content.
+- Vary the containers. A grid of equal cards says every item matters equally; use it only when that is true. Rows, a table, hairlines or unboxed text are often better.
 - No decorative gradients, glows or stock 3D shapes. Every tonal change is a material property, the [background](backgrounds.md), or a change of light with a job.
 
-## Assign materials by role
+## Form: three treatments
+
+| Treatment | Drawn as | Choose it when |
+|---|---|---|
+| **Planar** | Front-facing. Body color, material edge and reflection; a hairline contact shadow at most. No cast shadow, no curvature shade. (`relief='planar'`, `data-relief="planar"`) | Interfaces, dense diagrams, icons, small components. Start here. |
+| **Shallow Relief** | The same silhouette with a short cast shadow, subtle edge shade and a restrained highlight. (`relief='shallow'`, the default of the helpers) | A focal object, a control the hand moves, or a size where the material needs room to show |
+| **Spatial** | Real layers or an axonometric plate (`layers()`, `plate()`, `Shape(axo=True)`) | Depth is the information: a layered structure, an optical path, a mechanical or hardware relationship |
+
+A material must stay recognizable in Planar form. If it only reads with a shadow under it, the recipe is wrong, not the treatment.
+
+## Semantic objects
+
+The silhouette says what the thing is; the material says what kind of thing it is. `obj(doc, kind, material, x, y, w, h)` in `tools/matter_svg.py` draws each of these in any material. It draws the surfaces and returns the ink that belongs on them (die, pins, blades, cells, icon); add that ink after every surface so it stays above the material. Pass `scene=` (the id from `backdrop()`) when the material is Frosted or Liquid Glass.
+
+| Content | Object (`kind`) |
+|---|---|
+| Processor, model, chip, compute unit | A square package with pins and a die (`processor`) |
+| Camera | A body with a lens bezel and dark optics (`camera`) |
+| Sensor, detector | A disc with a sensing aperture (`sensor`) |
+| Lens, optical element | A ring holding a glass element (`lens`) |
+| Aperture, shutter, selector | A disc with iris blades (`aperture`) |
+| Sequence, tokens, frames, features | A row of small capsules in reading order (`tokens`) |
+| Weights, matrix, table of values | A thin plate with a grid of cells (`matrix`) |
+| Graph, planner, network | Small discs joined by lines (`network`) |
+| Storage, logs | Thin rack units, each with a status dot (`store`) |
+| Screen, display | A bezel, a flat screen and a foot (`display`) |
+| Control, tag, state | A capsule (`capsule`); a round control or a clock is a disc (`disc`) |
+| Sheet, layer, window | A thin plate (`plate`) |
+| An app icon or a named action | An icon tile (`tile`). Only for that: it is not the fallback for everything else. |
+
+- Keep silhouettes simple: no screws, cables, photoreal hardware, thick platforms, dramatic perspective, heavy bevels or glows.
+- One object may change material without changing meaning: a ceramic, a polished and a glass camera are all cameras.
+- If nothing in the list fits, prefer a plain circle, capsule, plate or ring, or leave the item as a label. Do not invent a new universal shape.
+- A small **pip** (`pip()`, `.m-pip`) in the family color is the one decorative indicator: it carries no meaning and is never a state or an accent.
+
+## Materials by role
 
 | Role | Material | Why |
 |---|---|---|
-| Canvas | A [background](backgrounds.md) mode: Diffuse Haze by default, Silk Gradient for covers, Clean Studio for print, dense interfaces and controlled tests. Variation at the edges, stable behind information. | Everything else is judged against it. |
-| Parent or group | Secondary Surface `#F3F4F6` with a `#C3C8CF` hairline (dark canvas: `#2A2E34`, `#4A515A`) | A parent that competes with its children hides the grouping. |
-| Peers (nodes, cards, panels) | The **dominant** material, identical on every peer | Likeness shows they are the same kind of thing. |
-| Focal object, control or hero | The **complement**, on one to three shapes | Difference shows where to look or what to touch. |
-| Text, numbers, chart marks, axes, connectors, arrowheads, icons | Never a material | They are the information. Keep them sharp, editable and above every effect. |
-| Charts and tables | Flat field, at most a hairline frame | A shaded or reflective field changes how values are read. |
+| Canvas | A [background](backgrounds.md) mode | Everything else is judged against it. |
+| Parent or group | Secondary Surface with a hairline, or just a hairline | A parent that competes with its children hides the grouping. |
+| Text, numbers, chart marks, axes, connectors, arrowheads, icons | Never a material | They are the information. |
+| Charts and tables | Flat, on the canvas or on a plain field | A shaded or reflective field changes how values are read. |
+| Everything else | By what the thing is: see below | |
+
+Assign a material because of what it says about the object:
+
+- **Matte** for bodies and working surfaces: devices, housings, panels that hold controls. Quiet and safe under text.
+- **Polished** for the thing in focus or the thing the hand moves: the processor a figure is about, a switch thumb, a knob, a hero. Enamel carries a label; metal does not.
+- **Glassy** for what light passes through or what floats over a scene: optics, windows, overlays, navigation over content, remote or virtual services in a diagram.
+- **Flat** when there is no such reason. A whole page may stay Flat.
 
 Rules:
 
-- One dominant material and at most one complement per scene. Flat does not count.
-- Three levels of hierarchy: a quiet background and parents; distinguishable functional components; selectively expressive focal objects.
+- Matched roles get matched materials, also across the pages of a deck. Say the mapping once, in the caption or the text. In the architecture reference, porcelain bodies are the device and edge-node parts, the one polished body is the model in focus, and glass panes are cloud services.
 - Material follows hierarchy: the more important the object, the more material it may carry. Never the reverse.
-- Matched roles get matched finishes, also across the pages of a deck.
-- Any pairing is allowed, across families too. Quiet pairs: Matte Ceramic with Soft Clay; Matte Ceramic with Silver Glass. Contrast pairs: Matte Ceramic with Soft Polished Metal; Glossy Enamel with Liquid Chrome; Frosted Glass with Liquid Glass; Satin Metal with Glossy Enamel.
-- If the content gives no reason for a material, leave it Flat. A whole page may stay Flat.
+- Not every component needs one. Count the materials on a page; if most surfaces carry one, remove some.
 - If an optional material competes with the content, compare the same layout with only that face Flat and keep the clearer one. A material the user asked for is repaired, not silently removed.
+
+## Composition types
+
+Choose from the content. None of these is the default.
+
+| Type | What it looks like | Reference |
+|---|---|---|
+| **Matte-dominant** | White bodies and panels on a neutral canvas; one or two polished or glass parts where a role calls for them | `examples/matter/app.html` |
+| **Polished-dominant** | One polished object as the hero, everything else flat type and data | `examples/matter/slide.svg` |
+| **Glassy-dominant** | Glass elements acting on something behind them: optics, overlays, layered panes | `examples/matter/optics.svg` |
+| **Hybrid** | Each family assigned to a class of thing | `examples/matter/architecture.svg` |
+
+Controlled tests are a different kind of artifact: `materials.svg`, `objects.svg` and `materials.html` hold layout fixed on purpose so materials can be compared. Do not copy their grids into production work.
 
 ## Starting points
 
@@ -48,10 +99,10 @@ Recommendations, not rules. An explicit request or an approved project baseline 
 
 | Work | Start with |
 |---|---|
-| Scientific figures, technical architectures | Matte Ceramic, Soft Clay, Silver Glass |
-| App interfaces, dashboards | Matte Ceramic, Frosted Glass, Satin Metal |
-| Hardware, industrial visuals | Satin Metal, Soft Polished Metal, Glossy Enamel |
-| Presentations, branding | Matte Ceramic, Liquid Chrome, Liquid Glass |
+| Scientific figures, technical architectures | Planar objects; Matte Ceramic bodies, one polished focal object, Silver Glass for panes |
+| App interfaces, dashboards | Planar; Matte Ceramic panels, Frosted Glass for overlays, polished or enamel controls, flat data |
+| Hardware, industrial visuals | Shallow Relief or Spatial; Satin Metal, Soft Polished Metal, Glossy Enamel |
+| Presentations, branding | One hero object in Soft Polished Metal or Liquid Glass; flat type |
 | Charts, data visualization | Flat with selective accents |
 
 ## Geometry
@@ -59,34 +110,14 @@ Recommendations, not rules. An explicit request or an approved project baseline 
 - Radius is a fraction of the shorter side, so a wide pane and a square tile of one material look related. Each preset has a default; an explicit radius wins.
 - Keep one radius per role. Depth does not come from rounding more.
 - Never stretch a rendered material. Redraw it at the new size, or rims and reflections distort.
-- Leave room inside a surface: labels at least 0.12 s from the edge, clear of rims and reflection lines.
 - Connectors end on the functional outline of a shape, with the label clear of the arrowhead.
-
-## Minimal 2.5D and semantic objects
-
-Draw the thing, not a labeled card. Helpers in `tools/matter_svg.py` are named in parentheses.
-
-| Content | Object |
-|---|---|
-| Camera, sensor | A body with a lens (`lens()`) |
-| Processor, model, the focal unit | A floating two-plate module with a die on the upper face (`slabs()`, `on_slab()`, `die()`) |
-| Registry, packages, output frames | Fanned cards (`stack()` offset up and right) |
-| Storage, logs | Stacked platters (`stack()` offset down) |
-| Everything else | An icon tile |
-
-- Simple silhouettes, shallow depth, orthographic or subtle axonometric views (`Shape(axo=True)`), crisp vector edges, soft local contact shadows.
-- No photoreal hardware, screws, cables, thick platforms, dramatic perspective, toy look, heavy bevels or glows.
-- The material goes on the object itself. Each material shows its own turned edge and thickness (`plate()`, `WALL`): ceramic opaque and solid, glass thin and see-through with the lower plate visible through the upper. Family files give the tones.
-- One dominant material and an optional complement; Matte is the base.
-- Production designs adapt the layout to the content. Controlled tests, such as the atlas, may share identical layouts.
 
 ## Lighting
 
-- One light for the whole scene, from above and slightly left unless the scene says otherwise. Shadows fall down and slightly right; highlights sit top-left.
-- The canvas carries the light through the [background](backgrounds.md): broad fields that agree with the scene light, quiet behind information. No decorative diagonal or wave. Place purposeful local features (traces, pads, controls) only where Frosted or Liquid Glass needs real detail to diffuse or bend.
+- One light for the whole scene, from above and slightly left. Shadows fall down and slightly right; highlights sit top-left.
 - All polished objects reflect one painted studio, so their highlights sit on the same side.
-- Shadows stay short. If a shadow is the first thing seen, halve it.
-- On paper or in grayscale, drop cast shadows before anything else.
+- Shadows stay short. If a shadow is the first thing seen, halve it, or go Planar.
+- Place purposeful local features (traces, rays, controls) only where Frosted or Liquid Glass needs real detail to diffuse or bend.
 
 ## Density
 
