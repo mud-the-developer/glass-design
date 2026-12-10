@@ -89,7 +89,7 @@ Recorded after the background system, the rebuilt materials and the 2.5D objects
 - Information contrast is separated from material contrast: modes tune connector weight, Flat chart/table borders, subtle parent hairlines and contact-shadow crispness without forcing uniform thick dark outlines onto sculpted material surfaces.
 - Pictures First: every architecture node is an object with a crisp vector icon outside every material group, filter and clip.
 - Interface, in Chromium (before the tint refinement, when Frosted Glass used `blur(10px)`; it is now 14 px): `?theme=dark&intensity=0.4` gives canvas ink `#F3F4F6` on the canvas and `#17191C` on surfaces; at 375 px wide no horizontal overflow; `prefers-contrast: more` drops `backdrop-filter` and the atmosphere and adds an outline; `@media print` gives a white page, dark ink and no atmosphere. No label sits on reflective metal.
-- Read path for a Silver Glass diagram: `SKILL.md` (7,190 B) + `glassy.md` (9,064 B) = 16,254 B; add `backgrounds.md` (5,099 B) only when the background is being designed. Bytes divided by four is only a token estimate, not a measured model cost.
+- Read path for a Silver Glass diagram: `SKILL.md` (7,190 B) + `glassy.md` (9,541 B) = 16,731 B; add `backgrounds.md` (5,099 B) only when the background is being designed. Bytes divided by four is only a token estimate, not a measured model cost.
 - `tools/matter_svg.py` writes the atlas and ten scenes as SVG and PNG in about 5 s on the authoring workstation.
 
 **Qualitative, from looking at the renders**
@@ -98,8 +98,8 @@ Recorded after the background system, the rebuilt materials and the 2.5D objects
 - Families are distinct at a glance without labels in the atlas, diagram, slide and interface: Matte through diffuse volume and contact shadows, Polished through one coherent reflection, Glassy through rims and what shows through.
 - Soft Polished Metal and Liquid Chrome now differ in reflection as well as silhouette: one broad diagonal light against one fold that follows the form.
 - Silver Glass keeps the face and outline of `examples/blocks.svg`; its rim is now wider and darker at the sides. As a thin axonometric plate it still reads close to metal.
-- Frosted Glass softens the line behind it in the atlas and shows the lower plate through the upper one; where nothing lies behind it, it is as light as Matte Ceramic. Liquid Glass steps a line at the lip.
-- Glossy Enamel suits objects and controls; on the large interface panel the softbox reflection crosses the heading area and reads heavy.
+- Frosted Glass softens the line behind it in the atlas and shows the lower plate through the upper one; where nothing lies behind it, it is as light as Matte Ceramic. Liquid Glass steps a line at the lip and displaces it in the centre.
+- Glossy Enamel suits objects and controls; its softbox is small, sits at the upper left and stays small on a large interface panel.
 - Grayscale and reduced-contrast (`+level 10%,90%`) versions of `architecture-glassy` and `slide-polished` keep hierarchy, group boundaries, labels, arrowheads and the dashed path legible.
 
 **Not verified**
