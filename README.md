@@ -21,6 +21,8 @@ Each reference solves a different job; none is a template. The content is illust
 | [Imaging path](examples/matter/optics.png) | Glassy-dominant: aperture plates, a lens and a filter acting on rays | [SVG](examples/matter/optics.svg) |
 | [App interface](examples/matter/app.png) | Matte-dominant: a functional page, planar, with flat data | [HTML](examples/matter/app.html), styled by [matter.css](assets/matter.css) |
 
+All six on one sheet: [overview](examples/matter/overview.png).
+
 How they were checked, what was measured and what the limits are: [validation](references/validation.md).
 
 ## Read, then build
